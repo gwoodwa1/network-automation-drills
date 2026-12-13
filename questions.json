@@ -1987,6 +1987,423 @@
           }
         }
       ]
+    },
+    {
+      "id": "router-upgrades",
+      "track": "Automation design",
+      "topic": "Scaling network automation",
+      "level": "Advanced",
+      "title": "Upgrade the software on 1,200 routers",
+      "situation": "You need to upgrade the operating system on 1,200 PE routers, over several four-hour change windows. Many of them share a redundancy group, where one router protects another’s customers. The new image can be copied to the routers in advance. Activating it reboots the router, and customers lose their redundancy until it’s back. In the lab, port 22 opened after 4 minutes and SSH login worked after 6. BGP and customer traffic were stable after 11.",
+      "images": [
+        {
+          "src": "images/router-upgrades.svg",
+          "alt": "1,200 PE routers, some sharing a redundancy group, have to be upgraded and rebooted. Which can be out at the same time, and how to tell when one is ready again, are both undecided",
+          "caption": "Two things to decide: who can be out together, and what counts as ready."
+        }
+      ],
+      "facts": [
+        {
+          "value": "1,200",
+          "label": "PE routers"
+        },
+        {
+          "value": "4 min",
+          "label": "until port 22 opens"
+        },
+        {
+          "value": "6 min",
+          "label": "until SSH login works"
+        },
+        {
+          "value": "11 min",
+          "label": "until services are stable"
+        }
+      ],
+      "question": "How do you run the upgrades?",
+      "options": [
+        {
+          "text": "Copy the image in advance. Build waves from the redundancy groups, save each router’s progress, and count it as out until its services are stable.",
+          "points": 40,
+          "why": "Best. It controls which customers are at risk, and the rollout can pick up safely after an interruption."
+        },
+        {
+          "text": "Copy the image in advance. Upgrade 20 routers at a time in inventory order, and start the next 20 when SSH login works on all of them.",
+          "points": 16,
+          "why": "Easy to run. But two routers in a batch may protect the same customers, and SSH works five minutes before the service does."
+        },
+        {
+          "text": "Copy the image in advance. Upgrade one router from every redundancy group in the first window, and the others in the second.",
+          "points": 14,
+          "why": "Never takes out both routers in a group on purpose. But half the network would lose its redundancy at once, on software you’ve barely tested."
+        },
+        {
+          "text": "Upgrade one router at a time. Copy the image, activate it and run full checks, then move on to the next.",
+          "points": 18,
+          "why": "Very little risk at any moment. But even at 11 minutes each, without copying or checks, 1,200 routers would take 220 hours."
+        }
+      ],
+      "factors": [
+        {
+          "text": "Two routers that protect the same customers must never be out at the same time",
+          "weight": "critical"
+        },
+        {
+          "text": "A router is back when its services are stable, not when it answers SSH",
+          "weight": "critical"
+        },
+        {
+          "text": "Copying images in advance keeps slow transfers out of the change window",
+          "weight": "supporting"
+        },
+        {
+          "text": "Image copies and reboots need separate limits, because they put different things at risk",
+          "weight": "supporting"
+        },
+        {
+          "text": "Progress for each router must be saved outside the running job, in case the job stops",
+          "weight": "supporting"
+        },
+        {
+          "text": "A batch size of 20 in Ansible keeps redundant routers apart",
+          "weight": "trap"
+        },
+        {
+          "text": "A faster programming language would shorten the rollout",
+          "weight": "trap"
+        }
+      ],
+      "pushback": {
+        "challenge": "20 routers at a time is about half an hour a wave. That’s 160 a night, so eight nights. Why not do 100 at a time and finish in two?",
+        "replies": [
+          {
+            "text": "Eight nights is what a careful rollout of this size takes. Going faster would put customers at risk, and nobody will thank us for saving a few nights.",
+            "points": 7,
+            "why": "The instinct is right, but it doesn’t say what the risk is, or what would make it safe to go faster."
+          },
+          {
+            "text": "What limits us is how many customers are without redundancy, not how fast we can send commands. We’ll start at 20. If the first two nights are clean, we’ll go to 40, where the groups allow it. That makes it five nights.",
+            "points": 25,
+            "why": "Strong: names the real limit, and earns the extra speed with evidence. 320 routers in two nights leaves 880, which is three nights at 320."
+          },
+          {
+            "text": "Good point. The automation can easily handle 100 at once, so we’ll raise the batch size and watch the first wave closely.",
+            "points": 3,
+            "why": "The automation was never the limit. A fault in the new software would now hit 100 sites before anybody saw it."
+          }
+        ]
+      },
+      "answer": {
+        "text": "Copy the image in advance, with its own limit on parallel transfers. Check the upgrade path, free space and checksum, and that there’s an image to go back to. Approve each wave as a fixed list of routers, built from the redundancy groups, with a maximum number out at once. Just before activating, check that the peer is carrying traffic and the console works, and save a baseline. Save your intent, then activate. The router holds its outage slot until the new release is confirmed and its services match the baseline for an agreed time. Pause if a stop rule is met. Ansible with AWX is a good starting point if you already use it, but the groups, the saved progress and the meaning of “ready” are yours to design, whichever tool you choose.",
+        "image": {
+          "src": "images/router-upgrades-answer.svg",
+          "alt": "The image is staged before the window, then pre-checks save a baseline, then activation saves its intent and takes an outage slot, then verification confirms the new release and stable services before the slot is released. If the outcome is unknown, the router is inspected and either goes on to verification or its group is paused for a person to recover",
+          "caption": "Reference design: a router keeps its outage slot until its services are proven."
+        }
+      },
+      "coaching": "Keep two separate limits: how many jobs can run, and how many routers can be out of service. The first protects your tools, and the second protects your customers.",
+      "followUps": [
+        {
+          "title": "Would you approve this wave?",
+          "situation": "The next wave is waiting for your approval. The target is release 7.4, which can only be installed from 7.1 or later, and needs 4 GB of free space. The pre-checks finished a minute ago.",
+          "codeTitle": "What each column means",
+          "code": [
+            "group     routers in the same group protect the same customers",
+            "image     checksum of the staged image",
+            "peer      is the other router carrying traffic?",
+            "console   does out-of-band access work?"
+          ],
+          "question": "Select every router that should stop you approving this wave.",
+          "payload": [
+            {
+              "code": "router      group   release  free   image     peer      console",
+              "ok": "These are the column headings."
+            },
+            {
+              "code": "pe-lon-01   LON-A   7.2      9 GB   match     carrying  ok",
+              "issue": "It shares group LON-A with pe-lon-02. If both reboot together, those customers have no service at all. Move one to a later wave."
+            },
+            {
+              "code": "pe-lon-02   LON-A   7.2      9 GB   match     carrying  ok",
+              "issue": "It shares group LON-A with pe-lon-01. Each one passes its own checks, so only a check across the whole wave finds this."
+            },
+            {
+              "code": "pe-man-01   MAN-B   7.2      8 GB   match     carrying  ok",
+              "ok": "Nothing wrong here. Its peer isn’t in this wave."
+            },
+            {
+              "code": "pe-bri-01   BRI-A   6.8      9 GB   match     carrying  ok",
+              "issue": "There’s no supported path from 6.8 straight to 7.4. It needs an upgrade to 7.1 or later first."
+            },
+            {
+              "code": "pe-lee-02   LEE-A   7.3      2 GB   match     carrying  ok",
+              "issue": "The image is there, but the install needs 4 GB free. It could fail partway through."
+            },
+            {
+              "code": "pe-gla-01   GLA-C   7.2      9 GB   MISMATCH  carrying  ok",
+              "issue": "The image is damaged or isn’t the approved one. Copy it again and check it before activating."
+            },
+            {
+              "code": "pe-car-02   CAR-A   7.2      8 GB   match     down      ok",
+              "issue": "Its peer is already down, so this reboot would cut the customers off."
+            },
+            {
+              "code": "pe-not-01   NOT-B   7.1      7 GB   match     carrying  no reply",
+              "issue": "If it doesn’t come back, nobody can reach it without travelling to site. Fix the console first."
+            },
+            {
+              "code": "pe-she-01   SHE-A   7.1      7 GB   match     carrying  ok",
+              "ok": "7.1 is the oldest release that can go straight to 7.4, so this one is fine."
+            }
+          ],
+          "answer": {
+            "text": "Only pe-man-01 and pe-she-01 are ready. Most of these faults show up when you check one router at a time. The LON-A clash doesn’t, because it’s a property of the wave, so build waves from topology data and check the whole list for shared groups. Run the peer and console checks again just before each activation, as they can change within minutes. Take a router out of the wave if it fails, and don’t add a replacement that nobody has approved."
+          }
+        },
+        {
+          "title": "SSH works at minute six",
+          "situation": "The first router in a redundancy group is rebooting. Six minutes after activation, SSH login works and “show version” reports the new release. Its peer is next on the list, and the change window is getting tight.",
+          "codeTitle": "What happened in the lab",
+          "code": [
+            "4 min    port 22 opens",
+            "6 min    SSH login works",
+            "11 min   BGP and customer traffic are stable"
+          ],
+          "question": "Can you upgrade the peer now?",
+          "options": [
+            {
+              "text": "No. Wait until the first router’s BGP sessions, routes and test traffic match the pre-checks, and have stayed that way for the agreed time.",
+              "points": 6,
+              "why": "Best. The peer is carrying all the customers until the first router can take them back."
+            },
+            {
+              "text": "No. Wait until 11 minutes have passed, because that’s how long it took in the lab.",
+              "points": 2,
+              "why": "Better than going now. But a production router has more routes and may take longer, or may not recover at all. Check it, don’t time it."
+            },
+            {
+              "text": "Yes. The new release is running and SSH works, so the upgrade has succeeded.",
+              "points": 1,
+              "why": "The software is upgraded, but the service isn’t back. Rebooting the peer now would cut the customers off."
+            },
+            {
+              "text": "Yes, but only start the peer’s pre-checks, and activate it as soon as they pass.",
+              "points": 3,
+              "why": "Good use of the time, if those checks include the first router carrying traffic. Otherwise you’re still guessing."
+            }
+          ],
+          "reasonQuestion": "Why?",
+          "reasons": [
+            {
+              "text": "SSH shows that you can manage the router. It doesn’t show that the router is carrying customer traffic.",
+              "points": 4,
+              "why": "Right. You’re controlling outages here, not scheduling SSH jobs."
+            },
+            {
+              "text": "SSH can be unreliable straight after a reboot, so it’s better to log in a second time.",
+              "points": 0,
+              "why": "Two logins prove the same thing twice."
+            },
+            {
+              "text": "The vendor recommends waiting after an upgrade before starting another one.",
+              "points": 1,
+              "why": "It may well do, but a fixed wait says nothing about this router."
+            },
+            {
+              "text": "If the peer has a problem, the first router can take over, because it’s already on the new release.",
+              "points": 0,
+              "why": "It can’t take over until it has its routes back."
+            }
+          ],
+          "answer": {
+            "text": "Wait. Check readiness in four steps. First, the port answers, which only tells you when to try the next step. Second, you can log in and run a read-only command, over the protocol the next stage will use. Third, the right release is active, and the install state and uptime show what happened, because a router can also come back on its old image. Fourth, the service matches the baseline: BGP, IGP and BFD sessions, customer routes and a traffic test. Only the fourth step releases the slot, and only when it has held for the agreed time.",
+            "image": {
+              "src": "images/router-upgrades-timeline.svg",
+              "alt": "A timeline from reboot to slot release. Port 22 opens at 4 minutes, SSH login works at 6, BGP and traffic are stable at 11, and the outage slot is released at 26 minutes after 15 stable minutes",
+              "caption": "With a 15-minute watch period, the slot is released at 26 minutes, not 6."
+            }
+          }
+        },
+        {
+          "title": "The controller restarts",
+          "situation": "The automation controller sends the activation command to pe-man-01, and restarts before it records a reply. Two minutes later it’s running again. The job has gone, and the router doesn’t answer.",
+          "codeTitle": "The saved record for this router",
+          "code": [
+            "router        pe-man-01",
+            "group         MAN-B",
+            "target        7.4",
+            "intent        activate, saved 01:32:07",
+            "result        (none)",
+            "outage slot   held"
+          ],
+          "question": "What should the automation do with this router?",
+          "options": [
+            {
+              "text": "Mark the outcome as unknown and keep its outage slot. Keep trying to connect, then read its release and install state before deciding.",
+              "points": 6,
+              "why": "Best. It protects the customers first, then finds out what really happened."
+            },
+            {
+              "text": "Mark it as failed straight away, free its slot, and send an engineer to the console.",
+              "points": 2,
+              "why": "Getting a person involved may be right later. But two minutes is normal for a reboot, and freeing the slot could let the peer go down too."
+            },
+            {
+              "text": "Run the job again from the start, because the steps are safe to repeat.",
+              "points": 1,
+              "why": "Not this step. Activating again could reboot a router that has just come back, or disrupt an install that’s still running."
+            },
+            {
+              "text": "Free its slot and carry on with the wave, then come back to it at the end.",
+              "points": 0,
+              "why": "The group may be down to one router. Nothing else in it can be touched until you know."
+            }
+          ],
+          "reasonQuestion": "Why?",
+          "reasons": [
+            {
+              "text": "The command may have been received, refused or never sent. Only the router can tell you which, so ask it before sending anything else.",
+              "points": 4,
+              "why": "Right. The lost reply says nothing about what the router did."
+            },
+            {
+              "text": "The router doesn’t answer, so the upgrade must have started.",
+              "points": 1,
+              "why": "Likely, but not certain. It could have crashed, or have a separate fault. That’s why you check."
+            },
+            {
+              "text": "There’s no result on record, so the activation can’t have been sent.",
+              "points": 0,
+              "why": "The controller could have sent it and stopped before saving the result. The saved intent is there to warn you of exactly that."
+            },
+            {
+              "text": "Ansible will pick up from the last completed task when it’s run again.",
+              "points": 0,
+              "why": "It doesn’t do that. A new run starts from the beginning of the play, unless you build in a way to skip finished work."
+            }
+          ],
+          "answer": {
+            "text": "Treat it as unknown, and keep the slot. The design only works if the intent is saved before the command is sent, so there’s always a record of what might have happened. After a restart, find every router with an intent and no result. Try read-only checks with growing, slightly random delays, up to the platform’s longest normal boot time. If it’s on 7.4, go on to the service checks. If it’s still on the old release with no install running, and the pre-checks pass again, it can be activated. If it never answers, pause the group and recover it through the console. Test this in the lab by stopping the controller on purpose, straight after it sends the command.",
+            "codeTitle": "What you find, and what to do",
+            "code": [
+              "on 7.4                        run the service checks",
+              "old release, nothing running  run the pre-checks again, then activate",
+              "install still running         wait, and keep the slot",
+              "no answer by the deadline     pause the group, use the console"
+            ]
+          }
+        },
+        {
+          "title": "Which tool would you use?",
+          "situation": "The team has Ansible playbooks from its vendors that it has used for years, and runs them from AWX. Three engineers know Python well, and one has written a small service in Go. You have six weeks before the first window.",
+          "question": "What do you build the rollout on?",
+          "options": [
+            {
+              "text": "Ansible with AWX, with separate jobs for copying, activating and verifying, approvals between waves, and progress saved for each router outside the job.",
+              "points": 6,
+              "why": "Best for this team. It uses what they already run, and adds the parts that Ansible doesn’t provide."
+            },
+            {
+              "text": "Nornir, with the checks and vendor logic in Python, and your own code for approvals and saved progress.",
+              "points": 4,
+              "why": "A good choice for a team that prefers Python. Here it means rewriting playbooks that work, and building approvals that AWX already has."
+            },
+            {
+              "text": "A Go service that tracks the state of every router and picks up where it left off after a restart.",
+              "points": 3,
+              "why": "A strong long-term design if upgrades never stop. But it’s a lot to build and prove in six weeks, and only one person could support it."
+            },
+            {
+              "text": "Python with asyncio, so that one process can wait for hundreds of rebooting routers at once.",
+              "points": 2,
+              "why": "Good at waiting on many connections, if your device libraries support it. But waiting isn’t the problem here, and you’d have to build everything else."
+            }
+          ],
+          "reasonQuestion": "Why?",
+          "reasons": [
+            {
+              "text": "The routers spend the time rebooting, whichever tool you use. What matters is what the team can run, fix and trust at 2 AM.",
+              "points": 4,
+              "why": "Right. All four can do the job. They differ in how much you have to build and support."
+            },
+            {
+              "text": "Ansible’s batches already keep redundant routers apart, so it needs the least work.",
+              "points": 1,
+              "why": "Ansible may well need the least work, but not for that reason. It doesn’t know which routers protect each other."
+            },
+            {
+              "text": "Ansible is the only one of the four that can handle 1,200 devices.",
+              "points": 0,
+              "why": "All of them can. No more than a few dozen routers would be rebooting at any moment."
+            },
+            {
+              "text": "A compiled language would get through the waves faster.",
+              "points": 0,
+              "why": "Saving a few milliseconds on each command makes no difference to an 11-minute recovery."
+            }
+          ],
+          "answer": {
+            "text": "Start with Ansible and AWX here, because the playbooks work and people know them. AWX workflows can pause for an approval between waves. Add what’s missing: waves built from redundancy groups, saved progress for each router, and service checks that decide when a slot is released. With a different team, the answer could change. Nornir suits people who want to write their logic in Python. Its threaded runner limits how many devices run at once. Asyncio suits large numbers of slow connections. Go suits a long-lived upgrade service with its own state. All of them need the same design around them."
+          }
+        },
+        {
+          "title": "What will Ansible do for you?",
+          "situation": "You’re writing the design for the Ansible version, and need to be clear about what it handles and what you have to build.",
+          "question": "Select every statement that’s true.",
+          "statements": [
+            {
+              "text": "“serial: 20” finishes the play on 20 routers before it starts on the next 20.",
+              "correct": true,
+              "why": "That’s a batch size. Which 20 depends on the inventory and its order, so build the list yourself."
+            },
+            {
+              "text": "“throttle” can limit one task, such as copying the image, to fewer routers at a time.",
+              "correct": true,
+              "why": "It can only lower the limit that forks and serial already set. It can’t raise it."
+            },
+            {
+              "text": "With “serial: 20” and “max_fail_percentage: 10”, two failed routers stop the rollout.",
+              "correct": false,
+              "why": "The percentage has to be exceeded, not just reached. Two out of 20 is exactly 10%, so it carries on. Use 9 to stop at two."
+            },
+            {
+              "text": "If wait_for_connection succeeds, the router has answered.",
+              "correct": false,
+              "why": "It depends on the connection type. When we tested ansible-core 2.21 with a NETCONF connection, it reported “ok” for a port that was closed. Over the CLI connection, it failed correctly. Run a real read-only command instead."
+            },
+            {
+              "text": "An AWX workflow can wait for somebody’s approval before it starts the next wave.",
+              "correct": true,
+              "why": "Add an approval node between the waves. You can also set a time limit, after which it fails."
+            },
+            {
+              "text": "Raising the number of forks reduces how long each router is out of service.",
+              "correct": false,
+              "why": "Forks let Ansible work on more routers at once. Each one still takes as long to reboot."
+            },
+            {
+              "text": "Ansible knows which routers are in the same redundancy group, if they’re in the same inventory group.",
+              "correct": false,
+              "why": "An inventory group is only a list. Nothing stops two of its members being in the same batch, unless you build the batches that way."
+            }
+          ],
+          "answer": {
+            "text": "Ansible gives you batches, worker limits and failure limits, and AWX adds approvals. You supply the topology, the saved progress and the test for “ready”. Test each safeguard by making it fail: put two routers from one group in a wave, fail exactly as many as your limit, and point the readiness check at a router that’s switched off. If the rollout carries on, that safeguard isn’t working. We caught one this way: when a NETCONF module couldn’t connect, “until” gave up at once instead of retrying. A small script that returns an error code is retried properly.",
+            "codeTitle": "A readiness check that needs a real answer",
+            "code": [
+              "# netconf_probe.py logs in, reads the release, and exits 1 on any failure",
+              "- name: Wait for NETCONF to answer a real request",
+              "  ansible.builtin.command: python3 netconf_probe.py {{ ansible_host }}",
+              "  delegate_to: localhost",
+              "  register: reply",
+              "  until: reply is succeeded",
+              "  retries: 40",
+              "  delay: 15",
+              "  changed_when: false"
+            ]
+          }
+        }
+      ]
     }
   ],
   "quickCalls": []

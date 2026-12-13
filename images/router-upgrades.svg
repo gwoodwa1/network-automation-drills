@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" font-family="Helvetica Neue,Helvetica,Arial,sans-serif"><defs><marker id="m141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="s141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="mc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="sc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="m1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="s1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="ma8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker><marker id="sa8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker></defs><rect width="760" height="240" fill="#fff"/><rect x="20" y="75" width="170" height="90" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="105.0" y="107.5" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">1,200 PE routers</text>
+<text x="105.0" y="124.5" font-size="13" fill="#5d5850" text-anchor="middle">some share a</text>
+<text x="105.0" y="141.5" font-size="13" fill="#5d5850" text-anchor="middle">redundancy group</text>
+<rect x="290" y="75" width="180" height="90" rx="7" fill="#fff" stroke="#c8371e" stroke-width="1.6"/>
+<text x="380.0" y="115.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Which can be out</text>
+<text x="380.0" y="134.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">at the same time?</text>
+<rect x="570" y="20" width="170" height="80" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="655.0" y="56.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Upgrade</text>
+<text x="655.0" y="73.0" font-size="13" fill="#5d5850" text-anchor="middle">reboots the router</text>
+<rect x="570" y="140" width="170" height="80" rx="7" fill="#fff" stroke="#c8371e" stroke-width="1.6"/>
+<text x="655.0" y="176.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Ready again?</text>
+<text x="655.0" y="193.0" font-size="13" fill="#c8371e" text-anchor="middle">port, login or service?</text>
+<line x1="190" y1="120.0" x2="287" y2="120.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="470" y1="120.0" x2="567" y2="60.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="655.0" y1="100" x2="655.0" y2="137" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/></svg>
