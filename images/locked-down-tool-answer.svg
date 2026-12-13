@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" font-family="Helvetica Neue,Helvetica,Arial,sans-serif"><defs><marker id="m141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="s141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="mc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="sc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="m1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="s1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="ma8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker><marker id="sa8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker></defs><rect width="760" height="320" fill="#fff"/><rect x="15" y="105" width="150" height="100" rx="7" fill="#141210" stroke="#141210" stroke-width="1.6"/>
+<text x="90.0" y="142.5" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">Build server</text>
+<text x="90.0" y="159.5" font-size="13" fill="#d6d0c7" text-anchor="middle">tests, scans,</text>
+<text x="90.0" y="176.5" font-size="13" fill="#d6d0c7" text-anchor="middle">signs the files</text>
+<rect x="235" y="40" width="165" height="80" rx="7" fill="#fff" stroke="#1f6b3a" stroke-width="1.6"/>
+<text x="317.5" y="76.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">x86-64 file</text>
+<text x="317.5" y="93.0" font-size="13" fill="#1f6b3a" text-anchor="middle">everything included</text>
+<rect x="235" y="190" width="165" height="80" rx="7" fill="#fff" stroke="#1f6b3a" stroke-width="1.6"/>
+<text x="317.5" y="226.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">ARM file</text>
+<text x="317.5" y="243.0" font-size="13" fill="#1f6b3a" text-anchor="middle">everything included</text>
+<rect x="470" y="40" width="130" height="80" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="535.0" y="76.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">x86-64 host</text>
+<text x="535.0" y="93.0" font-size="13" fill="#5d5850" text-anchor="middle">check, then run</text>
+<rect x="470" y="190" width="130" height="80" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="535.0" y="226.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">ARM host</text>
+<text x="535.0" y="243.0" font-size="13" fill="#5d5850" text-anchor="middle">check, then run</text>
+<rect x="650" y="105" width="95" height="100" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="697.5" y="150.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">800</text>
+<text x="697.5" y="169.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">devices</text>
+<line x1="165" y1="155.0" x2="232" y2="80.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="165" y1="155.0" x2="232" y2="230.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="400" y1="80.0" x2="467" y2="80.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<rect x="419" y="60.0" width="29" height="18" fill="#fff"/>
+<text x="433.5" y="73.0" font-size="13" fill="#5d5850" text-anchor="middle">SCP</text>
+<line x1="400" y1="230.0" x2="467" y2="230.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<rect x="419" y="210.0" width="29" height="18" fill="#fff"/>
+<text x="433.5" y="223.0" font-size="13" fill="#5d5850" text-anchor="middle">SCP</text>
+<line x1="600" y1="80.0" x2="647" y2="155.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="600" y1="230.0" x2="647" y2="155.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<text x="380" y="303" font-size="13" fill="#5d5850" text-anchor="middle">The checks live in YAML files next to the program, so anybody on the team can change them</text></svg>

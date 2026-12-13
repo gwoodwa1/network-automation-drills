@@ -16,6 +16,8 @@ Each drill gives you a realistic situation. You choose a design, say why, answer
 | **Build a validation layer for config deployment** | Jinja2 and CLI compared with typed models and NETCONF, YANG, OpenConfig, type safety, data that is silently dropped |
 | **Roll out a NETCONF change to 2,500 routers** | Canaries and waves, concurrency limits, candidate config and confirmed commit, NETCONF compared with RESTCONF and gNMI, losing TACACS access, commit timeouts, retries, memory use |
 | **Upgrade the software on 1,200 routers** | Redundancy groups, copying images without flooding the management network, checking image hashes with NETCONF, gNOI or CLI, approving a wave, when a router is really ready, recovering from a controller restart, choosing a tool |
+| **Pick a language for a locked-down network** | Choosing between Go, Rust, Python and C++ from a list of requirements, self-contained builds, security approval, what to do when the requirements change |
+| **Pick a language when security has to read the code** | The same tool under different rules, approved packages for two CPU types, checking many devices at once, reviewing a check written by AI, a variable that changes type |
 
 In the second scenario, your choice decides what happens next and which follow-up questions you get.
 

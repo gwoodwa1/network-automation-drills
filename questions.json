@@ -2841,6 +2841,1037 @@
           }
         }
       ]
+    },
+    {
+      "id": "locked-down-tool",
+      "track": "Automation design",
+      "topic": "Choosing from requirements",
+      "level": "Intermediate",
+      "title": "Pick a language for a locked-down network",
+      "situation": "You’ve been asked to build a tool that logs in to 800 network devices and checks their config. It has to run from jump hosts that the security team keeps tightly locked down. They have no Internet access, no containers and no Python, and nothing can be installed. Security will approve a single program file, copied in over SCP, but not an interpreter of any kind, even one bundled with the tool. The first version is due in four weeks. Your engineers use AI to help write code, and they can check and fix what it produces in Go and Python, but not in Rust or C++. You have a separate build server with Internet access.",
+      "images": [
+        {
+          "src": "images/locked-down-tool.svg",
+          "alt": "A build server with Internet access can only reach the jump hosts by SCP. The jump hosts have no Internet, no installs and no interpreters, and are a mix of x86-64 and ARM. They connect to 800 devices over SSH and NETCONF",
+          "caption": "Whatever you build has to arrive complete, over SCP."
+        }
+      ],
+      "facts": [
+        {
+          "value": "No Internet",
+          "label": "on the jump hosts"
+        },
+        {
+          "value": "No installs",
+          "label": "and no Docker"
+        },
+        {
+          "value": "No interpreters",
+          "label": "not even bundled ones"
+        },
+        {
+          "value": "One file",
+          "label": "copied in over SCP"
+        },
+        {
+          "value": "x86-64 and ARM",
+          "label": "old and new Linux versions"
+        },
+        {
+          "value": "4 weeks",
+          "label": "to the first version"
+        },
+        {
+          "value": "Go and Python",
+          "label": "the team can check AI’s code"
+        },
+        {
+          "value": "Rust and C++",
+          "label": "the team can’t"
+        }
+      ],
+      "question": "What do you build the tool in?",
+      "options": [
+        {
+          "text": "Go. Build one self-contained file for each CPU type on the build server, and copy it to the jump hosts.",
+          "points": 40,
+          "why": "The only option that meets every requirement. One build server makes both files, they need nothing from the host, and the team can start today."
+        },
+        {
+          "text": "Rust. Build one self-contained file for each CPU type on the build server, and copy it to the jump hosts.",
+          "points": 14,
+          "why": "The files would run. But AI would be writing code that nobody on the team can check or fix, and four weeks isn’t long enough to learn Rust as well."
+        },
+        {
+          "text": "Python. Bundle the code, packages and interpreter into one file for each CPU type, and copy it to the jump hosts.",
+          "points": 6,
+          "why": "Ruled out. The bundle contains a Python interpreter, and security doesn’t allow one. Bundles also tend to rely on the host’s system libraries."
+        },
+        {
+          "text": "C++. Build one file for each CPU type with its libraries linked in, and copy it to the jump hosts.",
+          "points": 8,
+          "why": "Nobody on the team could check what AI writes. That matters most in C++, where a small memory mistake can become a security hole, in a tool that can log in to everything."
+        }
+      ],
+      "factors": [
+        {
+          "text": "Everything the tool needs has to arrive with it, because nothing can be added on the host",
+          "weight": "critical"
+        },
+        {
+          "text": "Somebody on the team has to be able to check and fix the code, whoever or whatever wrote it",
+          "weight": "critical"
+        },
+        {
+          "text": "It has to run on two CPU types, and on old and new versions of Linux",
+          "weight": "supporting"
+        },
+        {
+          "text": "One or two files are easier for security to scan, sign and approve than a folder of packages",
+          "weight": "supporting"
+        },
+        {
+          "text": "The checks should be kept apart from the program, so that people can change them without a new build",
+          "weight": "supporting"
+        },
+        {
+          "text": "Python is too slow to check 800 devices",
+          "weight": "trap"
+        },
+        {
+          "text": "AI can write the code, so it doesn’t matter which languages the team knows",
+          "weight": "trap"
+        }
+      ],
+      "pushback": {
+        "challenge": "Rust makes self-contained files too, and it’s faster than Go. Nobody here knows it, but AI can write it for us. Why not?",
+        "replies": [
+          {
+            "text": "Go is the standard choice for network tools. Plenty of well-known ones are written in it, so we’d be in good company.",
+            "points": 7,
+            "why": "It may be true, but it doesn’t come from the requirements. The same could be said on any project."
+          },
+          {
+            "text": "AI can write it, but we’d be the ones approving it and fixing it at 2 AM, and none of us can read Rust well enough. In Go we can. The extra speed gains nothing either, because the tool mostly waits for devices, and slower builds would cost us time in a four-week project.",
+            "points": 25,
+            "why": "Strong: accepts that AI can write it, then asks who’ll check it. It also shows why Rust’s main advantage doesn’t matter here."
+          },
+          {
+            "text": "Good point. We’ll have AI write it in Rust, and ask a second AI to review the code, so that nobody on the team needs to learn the language.",
+            "points": 4,
+            "why": "A second AI can catch some mistakes, but nobody could judge its answers either, or take responsibility for a tool that logs in to 800 devices."
+          }
+        ]
+      },
+      "answer": {
+        "text": "Go through the requirements and cross out whatever fails one. No interpreters rules out Python, even as a bundle. Rust and C++ go next. AI can write both, but nobody on the team could check the code, fix it or answer for it, and there are only four weeks. That leaves Go, and it meets the rest as well: one build server makes a self-contained file for each CPU type, with nothing needed from the host. Go’s short build times help too, because code from AI needs many quick rounds of building and testing. Rust’s builds are slower, and its extra speed wouldn’t show in a tool that mostly waits for devices. Keep the checks themselves in YAML files, so that anybody can change them without a new build.",
+        "image": {
+          "src": "images/locked-down-tool-answer.svg",
+          "alt": "A build server tests, scans and signs two self-contained files, one for x86-64 and one for ARM. Each is copied by SCP to the matching jump host, where it is checked and then run against the 800 devices",
+          "caption": "Reference design: two files, with nothing needed from the host."
+        }
+      },
+      "coaching": "AI makes it easy to produce code in any language, so ask who can check it, not who can write it. Write the requirements down before anybody names a language. Then mark each one as “rules something out”, “makes something harder” or “makes no difference”. The last group is usually the one people argue about.",
+      "followUps": [
+        {
+          "title": "What do the requirements really say?",
+          "situation": "Before you present the choice, a colleague has summed up what the requirements mean. Some of it is right, and some of it goes too far.",
+          "question": "Select every statement that’s true.",
+          "statements": [
+            {
+              "text": "With no Internet and no installs, everything the tool needs has to arrive with it.",
+              "correct": true,
+              "why": "This is the requirement that shapes the whole design."
+            },
+            {
+              "text": "No Internet access is what rules out Python.",
+              "correct": false,
+              "why": "On its own, it only stops you downloading packages on the host. They could be copied in. It’s the ban on interpreters that rules Python out."
+            },
+            {
+              "text": "Go is the only language of the four that can make a self-contained Linux program.",
+              "correct": false,
+              "why": "Rust and C++ can as well. Go needs less setup to do it for several CPU types."
+            },
+            {
+              "text": "Any compiled tool will need a separate file for x86-64 and for ARM.",
+              "correct": true,
+              "why": "A program built for one won’t run directly on the other. What differs is how easy it is to make both."
+            },
+            {
+              "text": "Checking 800 devices needs a fast language.",
+              "correct": false,
+              "why": "If a device takes 20 seconds and you check 50 at once, 800 take under six minutes. Most of that is waiting, in any language."
+            },
+            {
+              "text": "Being allowed to use SCP means that security has approved the tool.",
+              "correct": false,
+              "why": "It means that a file can be copied. Approval to run it is a separate step."
+            },
+            {
+              "text": "If AI writes the code, somebody on the team still has to understand it.",
+              "correct": true,
+              "why": "They have to approve it, fix it and explain it to security. That’s what separates Go from Rust here."
+            }
+          ],
+          "answer": {
+            "text": "Test each requirement by asking what it rules out. “No installs” rules out anything that expects an interpreter or packages on the host. “Two CPU types” rules out a single file. “800 devices” rules out checking one at a time, but not any of the languages. Be careful with words like “only” and “can’t”. If somebody in the meeting knows an exception, they’ll stop trusting the rest of your argument."
+          }
+        },
+        {
+          "title": "It runs on the build server, but not on the jump host",
+          "situation": "The first version works on the build server, which runs a recent version of Linux. On one of the older jump hosts, with the same type of CPU, it stops straight away.",
+          "codeTitle": "On the older jump host",
+          "code": [
+            "$ ./checker --version",
+            "./checker: /lib64/libc.so.6: version `GLIBC_2.34' not found",
+            "           (required by ./checker)"
+          ],
+          "question": "What do you change?",
+          "options": [
+            {
+              "text": "Build it with cgo turned off, so that it doesn’t use the host’s C library, and have the pipeline check that the file is self-contained.",
+              "points": 6,
+              "why": "Best. It removes the cause for every host, and the check stops it from coming back."
+            },
+            {
+              "text": "Build it on the oldest version of Linux that you have to support.",
+              "points": 4,
+              "why": "Works, and it’s the usual answer for C++ and for Python bundles. But you’d have to keep an old build server, and the tool would still depend on the host."
+            },
+            {
+              "text": "Copy a newer C library to the jump host, next to the program.",
+              "points": 1,
+              "why": "Fragile, hard to get approved, and easy to get wrong. It’s also very close to an install."
+            },
+            {
+              "text": "Ask for the older jump hosts to be upgraded to the same version as the build server.",
+              "points": 1,
+              "why": "Worth doing for other reasons. But you’d be waiting for somebody else’s project, and the next difference would break it again."
+            }
+          ],
+          "reasonQuestion": "Why?",
+          "reasons": [
+            {
+              "text": "Go programs can still link to the host’s C library, depending on the packages they use and how they’re built. Self-contained is a setting to check, not a promise.",
+              "points": 4,
+              "why": "Right. A build on Linux with a C compiler often turns cgo on without anybody choosing it."
+            },
+            {
+              "text": "Go files only run on the version of Linux that they were built on.",
+              "points": 0,
+              "why": "A self-contained one runs on a wide range of versions. This one wasn’t self-contained."
+            },
+            {
+              "text": "The file was built for the wrong type of CPU.",
+              "points": 0,
+              "why": "That gives a different message, usually “Exec format error”. Here the program started, and then couldn’t find what it needed."
+            },
+            {
+              "text": "The jump host is too old to be supported, so it should be replaced.",
+              "points": 1,
+              "why": "That may be true, but “old and new Linux versions” was one of the requirements."
+            }
+          ],
+          "answer": {
+            "text": "Set CGO_ENABLED=0 for both builds. Go then uses its own code for things like looking up names, and the file doesn’t need the host’s C library. When we built a small NETCONF tool this way on a Mac, it produced a self-contained file of about 5 MB for each CPU type. There are two things to watch. Packages that contain C code won’t build without cgo, so check your SSH and NETCONF libraries early. And Go’s own name lookup can behave differently from the host’s, so test it on a real jump host. Have the pipeline check each file, and run it on the oldest and the newest Linux you support.",
+            "codeTitle": "Both files from one build server",
+            "code": [
+              "CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -o checker-amd64 .",
+              "CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o checker-arm64 .",
+              "",
+              "$ file checker-amd64 checker-arm64      (shortened)",
+              "checker-amd64: ELF 64-bit, x86-64, statically linked",
+              "checker-arm64: ELF 64-bit, ARM aarch64, statically linked"
+            ]
+          }
+        },
+        {
+          "title": "You can copy it in, but should you?",
+          "situation": "The tool is ready, and you have SCP access to the jump hosts. A colleague says: “SCP is allowed, so copy it over and run it. It isn’t an install, so it doesn’t break the rules.” The tool will hold logins for 800 devices while it runs.",
+          "question": "How do you put it into service?",
+          "options": [
+            {
+              "text": "Agree the process with security first. Build, scan and sign it on the build server, then check the signature on the jump host before it runs.",
+              "points": 6,
+              "why": "Best. Security knows what the file is, where it came from, and that it hasn’t changed on the way."
+            },
+            {
+              "text": "Copy it over, and compare its hash with the one from the build server.",
+              "points": 3,
+              "why": "Proves that the file arrived unchanged. But nobody has agreed to it, or looked at what’s inside."
+            },
+            {
+              "text": "Copy it over and run it, because SCP is allowed and nothing is being installed.",
+              "points": 1,
+              "why": "Follows the wording of the rule and ignores the reason for it. It could cost you the SCP access too."
+            },
+            {
+              "text": "Copy the source code over, so that security can read it, and build it on the jump host.",
+              "points": 1,
+              "why": "Being open is good, but building needs a compiler, and that would have to be installed."
+            }
+          ],
+          "reasonQuestion": "Why?",
+          "reasons": [
+            {
+              "text": "Being able to copy a file isn’t permission to run it. The rules are there to control what runs next to the network, and this tool can log in to all of it.",
+              "points": 4,
+              "why": "Right. The people who set the rules need to agree to the exception."
+            },
+            {
+              "text": "A compiled file can’t be read, so security will never approve one.",
+              "points": 0,
+              "why": "They approve compiled software all the time. They need to know who built it, from what, and whether it has known flaws."
+            },
+            {
+              "text": "Signing the file proves that it’s safe to run.",
+              "points": 1,
+              "why": "It proves who signed it, and that it hasn’t changed. The tests and scans are what tell you about safety."
+            },
+            {
+              "text": "Security checks slow projects down, so it’s better to show them something that already works.",
+              "points": 0,
+              "why": "A demonstration is fine on a test host. On a live jump host, it’s an incident."
+            }
+          ],
+          "answer": {
+            "text": "Have the pipeline on the build server test the code, scan it and its packages for known flaws, and build and sign both files. Give security the version, the hashes, and a list of what’s inside. Go stores the list of modules in the file itself. On the jump host, check the signature with a tool that’s already there, and run the program as a user with few rights. Never build passwords or keys into the file. Read them when the tool runs, from a source that security has approved, and check each device’s SSH host key. Plan for updates too. The jump hosts can’t fetch fixes, so scan the released version regularly on the build server, then rebuild and copy in a new file when a flaw is found. Keep the previous version, so that you can go back.",
+            "codeTitle": "Show what’s inside a Go program (shortened)",
+            "code": [
+              "$ go version -m checker-amd64",
+              "checker-amd64: go1.26.3",
+              "    dep   github.com/scrapli/scrapligo   v1.4.5",
+              "    dep   golang.org/x/crypto            v0.26.0",
+              "    build CGO_ENABLED=0"
+            ]
+          }
+        },
+        {
+          "title": "The requirements change",
+          "situation": "A year later, the tool works well. Security now provides Python 3.12 on every jump host, and an internal mirror of approved packages. Ten engineers want to add checks that are too complex for YAML. They all know Python, and only one person who knows Go is left.",
+          "question": "What do you do?",
+          "options": [
+            {
+              "text": "Go through the requirements again. Write the new checks in Python from the approved mirror, and keep the Go tool running while it’s still needed.",
+              "points": 6,
+              "why": "Best. The reasons for avoiding Python have gone, and the people who’ll write the checks know it. Nothing that works has to be rushed out."
+            },
+            {
+              "text": "Keep to Go for everything, and train the ten engineers, so that there’s only one language to support.",
+              "points": 3,
+              "why": "A fair option if there’s time and interest. But it asks ten people to learn a language because of rules that no longer apply."
+            },
+            {
+              "text": "Rewrite the whole tool in Python straight away, because Go is no longer needed.",
+              "points": 2,
+              "why": "Probably the right direction, at the wrong speed. You’d be replacing something that works with something untested."
+            },
+            {
+              "text": "Keep to Go, because we’ve already shown that it’s the best language for network tools.",
+              "points": 0,
+              "why": "You showed that it was the best fit for last year’s requirements."
+            }
+          ],
+          "reasonQuestion": "Why?",
+          "reasons": [
+            {
+              "text": "The choice came from the requirements, so when they change, the choice has to be checked again.",
+              "points": 4,
+              "why": "Right. That’s why it’s worth writing down the reasons along with the decision."
+            },
+            {
+              "text": "Python has caught up with Go, so it’s now the better language.",
+              "points": 0,
+              "why": "Neither language is what changed. The hosts and the team did."
+            },
+            {
+              "text": "Having two languages in one team is always a mistake.",
+              "points": 0,
+              "why": "It has a cost, but many teams manage it, and it can be better than a rushed rewrite."
+            },
+            {
+              "text": "With one Go developer left, the tool is at risk if that person leaves.",
+              "points": 2,
+              "why": "A real risk, and a good reason to act. But it’s only one of the things that changed."
+            }
+          ],
+          "answer": {
+            "text": "Write a decision record when you first choose: the requirements, the options, the choice, and what would make you look at it again. “Security allows Python on the jump hosts” would have been on that list. Then this is a short review and not an argument about languages. Move in small steps. Put new checks in Python, have both tools write their results in the same format, and run them side by side. Retire the Go tool when nothing depends on it, or keep it if it’s still the simplest way to do its job. Until then, make sure that a second person can build, release and fix it."
+          }
+        }
+      ]
+    },
+    {
+      "id": "readable-source-tool",
+      "track": "Automation design",
+      "topic": "Choosing from requirements",
+      "level": "Intermediate",
+      "title": "Pick a language when security has to read the code",
+      "situation": "You need the same kind of tool on a second network: it logs in to 800 devices and checks their config. This security team has different rules. It reads all the code you write before it goes on a jump host, and it doesn’t allow your own compiled programs. The jump hosts have no Internet access, no containers and no compilers. They do have Python 3.12, and an internal mirror of packages that security has approved. You already have 60 checks written in Python, and they have to be reused. Your engineers use AI to help write code, and they can check and fix what it produces in Go and Python, but not in Rust or C++.",
+      "images": [
+        {
+          "src": "images/readable-source-tool.svg",
+          "alt": "Your source code is read by security before it goes to the jump hosts, which have Python 3.12 but no compilers and no Internet. Approved packages come from an internal mirror. The jump hosts connect to 800 devices over SSH and NETCONF",
+          "caption": "Security reads what you write, and the mirror supplies the packages."
+        }
+      ],
+      "facts": [
+        {
+          "value": "Source only",
+          "label": "security reads all your code"
+        },
+        {
+          "value": "No compiled programs",
+          "label": "of your own"
+        },
+        {
+          "value": "No compilers",
+          "label": "on the jump hosts"
+        },
+        {
+          "value": "Python 3.12",
+          "label": "already on every host"
+        },
+        {
+          "value": "Approved packages",
+          "label": "from an internal mirror"
+        },
+        {
+          "value": "60 checks",
+          "label": "in Python, to be reused"
+        },
+        {
+          "value": "Go and Python",
+          "label": "the team can check AI’s code"
+        },
+        {
+          "value": "Rust and C++",
+          "label": "the team can’t"
+        }
+      ],
+      "question": "What do you build the tool in?",
+      "options": [
+        {
+          "text": "Python. Give security the source, and run it on the Python that’s already there, with packages from the mirror.",
+          "points": 40,
+          "why": "The only option that meets every requirement. Security can read what will run, nothing has to be compiled, and the 60 checks can be reused."
+        },
+        {
+          "text": "Go. Give security the source, then build one self-contained file for each CPU type and copy it to the jump hosts.",
+          "points": 10,
+          "why": "Ruled out. The team could write it, but what reaches the host is a compiled program. It also means rewriting 60 checks that already work."
+        },
+        {
+          "text": "Rust. Give security the source, then build one self-contained file for each CPU type and copy it to the jump hosts.",
+          "points": 4,
+          "why": "Ruled out for the same reason as Go. On top of that, nobody on the team could check what AI writes."
+        },
+        {
+          "text": "C++. Give security the source, then build one file for each CPU type and copy it to the jump hosts.",
+          "points": 4,
+          "why": "Ruled out for the same reason as Go. Nobody on the team could check the code for memory mistakes either."
+        }
+      ],
+      "factors": [
+        {
+          "text": "What runs on the jump host has to be the same source code that security has read",
+          "weight": "critical"
+        },
+        {
+          "text": "Your own compiled programs aren’t allowed, and there’s nothing on the hosts to build them with",
+          "weight": "critical"
+        },
+        {
+          "text": "The 60 checks already work in Python, and rewriting them would add time and mistakes",
+          "weight": "supporting"
+        },
+        {
+          "text": "Python and the approved packages are already provided, so there’s nothing new to ask for",
+          "weight": "supporting"
+        },
+        {
+          "text": "The team can check and fix what AI writes in Python",
+          "weight": "supporting"
+        },
+        {
+          "text": "Go was the right choice on the other network, so it’s the right choice here",
+          "weight": "trap"
+        },
+        {
+          "text": "Python is always the best language for network automation",
+          "weight": "trap"
+        }
+      ],
+      "pushback": {
+        "challenge": "We built the same tool in Go for the other network, and it works. It’s one file, and there’s nothing to install. Why not just copy it over?",
+        "replies": [
+          {
+            "text": "Python is the language most network engineers know, and it has more network libraries than Go. It’s the safer choice.",
+            "points": 7,
+            "why": "That may be true, but it was true on the other network as well, and Go was right there. It doesn’t say what’s different here."
+          },
+          {
+            "text": "The rules are different here. The other network didn’t allow Python and approved one compiled file. This one gives us Python and doesn’t allow our own compiled programs. We’d also have to rewrite 60 checks that already work.",
+            "points": 25,
+            "why": "Strong: shows that the same way of choosing gives a different answer, because the requirements changed."
+          },
+          {
+            "text": "Good point. Security can read the Go source, and we’ll promise that the file we copy over was built from it.",
+            "points": 4,
+            "why": "The rule is about what runs on the host, and a compiled file isn’t what they read. You’d be asking for an exception that you don’t need."
+          }
+        ]
+      },
+      "answer": {
+        "text": "Cross out whatever fails a requirement. Your own compiled programs aren’t allowed, which rules out Go, Rust and C++ together. Sending the source and building it on the host doesn’t help, because there are no compilers there. That leaves Python, and it meets the rest as well: security reads the same files that run, Python and the approved packages are already there, and the 60 checks can be reused. Keep the code in Git, have security approve a version, and copy exactly that version to the hosts. Install it in a virtual environment, with the version and hash of every package fixed. On the other network, the same questions led to Go. Neither language is better. The rules are different.",
+        "image": {
+          "src": "images/readable-source-tool-answer.svg",
+          "alt": "Source code in Git is read by security, and the approved version is copied to a virtual environment on the jump hosts. Packages with fixed versions and hashes come from the approved mirror. The tool then checks 800 devices",
+          "caption": "Reference design: the code that security reads is the code that runs."
+        }
+      },
+      "coaching": "Try this with your own tools: which single requirement, if it changed, would change your choice of language? If you can’t name one, you may have chosen out of habit.",
+      "followUps": [
+        {
+          "title": "Which requirements made the choice?",
+          "situation": "You’ve now built the same kind of tool twice: in Go on the first network, where no interpreters were allowed, and in Python on this one. A colleague wants to write down what the team has learned.",
+          "question": "Select every statement that’s true.",
+          "statements": [
+            {
+              "text": "“None of our own compiled programs” rules out Go, Rust and C++ together.",
+              "correct": true,
+              "why": "All three would put a compiled file on the host. Nothing else has to be compared."
+            },
+            {
+              "text": "Go could still be used here by copying the source over and building it on the jump host.",
+              "correct": false,
+              "why": "That needs the Go compiler on the host, and compilers aren’t allowed there."
+            },
+            {
+              "text": "The choice came from the rules on each network, not from one language being better.",
+              "correct": true,
+              "why": "It’s the same team and the same job. Only the rules and the existing code were different."
+            },
+            {
+              "text": "Having no Internet access rules out Python packages.",
+              "correct": false,
+              "why": "The internal mirror supplies them. You only need to check that it has what you use."
+            },
+            {
+              "text": "If your own code is plain Python, nothing compiled runs on the host.",
+              "correct": false,
+              "why": "Python itself is compiled, and so are parts of common packages such as lxml and cryptography. Security approves those separately."
+            },
+            {
+              "text": "The 60 existing checks are a good reason to choose Python, but they don’t rule out Go on their own.",
+              "correct": true,
+              "why": "They could be rewritten, at a cost. It’s the ban on compiled programs that rules Go out."
+            },
+            {
+              "text": "Because security reads the code, the team doesn’t need to review it.",
+              "correct": false,
+              "why": "Security looks for risks. They won’t know whether a check gives the right answer for your network."
+            }
+          ],
+          "answer": {
+            "text": "Keep two lists. The first has the requirements that rule something out: “none of our own compiled programs” here, and “no interpreters” on the first network. The second has the ones that make a choice cheaper or more expensive, such as existing code and what the team knows. Go through the first list before you discuss the second. If only one language is left, the discussion is over."
+          }
+        },
+        {
+          "title": "It installs on one jump host, but not on another",
+          "situation": "The tool needs the lxml package, which is partly written in C. It installs from the mirror on the x86-64 jump hosts. On the ARM ones, with the same version of Python, the install fails.",
+          "codeTitle": "On an ARM jump host (shortened)",
+          "code": [
+            "$ pip install --only-binary=:all: lxml",
+            "ERROR: Could not find a version that satisfies the requirement lxml",
+            "       (from versions: none)",
+            "ERROR: No matching distribution found for lxml",
+            "",
+            "# On the mirror",
+            "lxml-6.2.1-cp312-cp312-manylinux2014_x86_64...whl"
+          ],
+          "question": "What do you do?",
+          "options": [
+            {
+              "text": "Ask security to approve the ARM file for the same version, and have the pipeline check every package for both CPU types.",
+              "points": 6,
+              "why": "Best. It fixes the missing file the approved way, and you’ll find the next one before release day."
+            },
+            {
+              "text": "Ask for the package’s source to be added to the mirror, so that pip can build it on the ARM hosts.",
+              "points": 1,
+              "why": "Building it needs a C compiler, and the jump hosts don’t have one."
+            },
+            {
+              "text": "Copy the x86-64 package to the ARM hosts, and install it from the file.",
+              "points": 0,
+              "why": "Pip will refuse it, because it was built for a different CPU."
+            },
+            {
+              "text": "Download the ARM file from the Internet on your laptop, and copy it over with SCP.",
+              "points": 1,
+              "why": "It’s probably the right file, but it goes round the approval that the mirror is there for."
+            }
+          ],
+          "reasonQuestion": "Why?",
+          "reasons": [
+            {
+              "text": "Packages that contain compiled code have a separate file for each CPU type, and the mirror only has one of them.",
+              "points": 4,
+              "why": "Right. “Written in Python” doesn’t always mean that one file runs everywhere."
+            },
+            {
+              "text": "Python doesn’t work properly on ARM.",
+              "points": 0,
+              "why": "It works well on ARM. The same version of lxml has an ARM file on the public package site."
+            },
+            {
+              "text": "The mirror has the wrong version of lxml.",
+              "points": 0,
+              "why": "The version is right. What’s missing is the file for this CPU."
+            },
+            {
+              "text": "Pip needs Internet access to install packages.",
+              "points": 0,
+              "why": "It can install from an internal mirror, and it did on the x86-64 hosts."
+            }
+          ],
+          "answer": {
+            "text": "This is the Python version of a problem that compiled languages have too: some code depends on the CPU. Ask for both files to be approved together. Then fix the version and hash of every package in a requirements file, so that each host gets exactly what was approved. Add a step to the pipeline that asks the mirror for every package, for both CPU types and for Python 3.12. We ran the download step below with a local folder in place of the mirror. It found the x86-64 file and failed for ARM, with the same error.",
+            "codeTitle": "In the pipeline, and then on the jump host",
+            "code": [
+              "# Pipeline: is there an ARM file for everything? Repeat for x86-64",
+              "pip download --only-binary=:all: --python-version 3.12 \\",
+              "  --platform manylinux2014_aarch64 -r requirements.txt -d arm",
+              "",
+              "# Jump host: install only what was approved",
+              "pip install --require-hashes --only-binary=:all: -r requirements.txt"
+            ]
+          }
+        },
+        {
+          "title": "It takes four hours to check every device",
+          "situation": "The first full run takes four hours. The tool checks one device at a time, and each one takes about 18 seconds. A colleague says: “I told you Python was too slow. We should ask for an exception and use Go.”",
+          "codeTitle": "Time spent on one device",
+          "code": [
+            "Connect and log in        3.0 s",
+            "Wait for the config      14.8 s",
+            "Run the 60 checks         0.2 s"
+          ],
+          "question": "What do you do?",
+          "options": [
+            {
+              "text": "Keep Python, and check up to 50 devices at once, with a limit that the devices and the login servers can handle.",
+              "points": 6,
+              "why": "Best. The time goes on waiting, so do the waiting in parallel. 800 devices would take about five minutes."
+            },
+            {
+              "text": "Keep Python, and start all 800 checks at the same moment, so that it finishes as soon as possible.",
+              "points": 2,
+              "why": "The right idea with no limit. 800 logins at once could overload the login servers and the jump host."
+            },
+            {
+              "text": "Make the 60 checks faster, because they’re the part that Python runs.",
+              "points": 1,
+              "why": "They take 0.2 of the 18 seconds. Even if they took no time, you’d save less than three minutes in four hours."
+            },
+            {
+              "text": "Ask for the exception, and rewrite the tool in Go.",
+              "points": 0,
+              "why": "One device at a time would take almost four hours in Go as well."
+            }
+          ],
+          "reasonQuestion": "Why?",
+          "reasons": [
+            {
+              "text": "Almost all of the time is spent waiting for devices, and Python can wait for many of them at once.",
+              "points": 4,
+              "why": "Right. Nearly 99% of the time is waiting, and the language doesn’t change that."
+            },
+            {
+              "text": "Python can only do one thing at a time, so it needs a separate program for each device.",
+              "points": 0,
+              "why": "Threads take turns to run Python code, but they can all wait for the network at the same time."
+            },
+            {
+              "text": "Go would be faster, but four hours is good enough for a check.",
+              "points": 1,
+              "why": "You don’t need to accept four hours, and changing the language wouldn’t fix it."
+            },
+            {
+              "text": "More devices at once is always faster.",
+              "points": 1,
+              "why": "Only up to a point. After that, logins fail and the retries slow everything down."
+            }
+          ],
+          "answer": {
+            "text": "Measure before you change anything. Here, 17.8 of the 18 seconds are spent waiting. With 50 devices at once, 800 devices need 16 rounds of 18 seconds, which is just under five minutes. We tried the code below with each wait made 1,000 times shorter: one at a time took 17 seconds, and 50 at once took 0.4. Start with a lower limit and raise it while you watch the login servers and the jump host. Make sure that one device failing doesn’t stop the rest, and record it as “unknown”, not as a pass.",
+            "codeTitle": "Up to 50 devices at once",
+            "code": [
+              "results = {}",
+              "with ThreadPoolExecutor(max_workers=50) as pool:",
+              "    jobs = {pool.submit(check, d): d for d in devices}",
+              "    for job in as_completed(jobs):",
+              "        device = jobs[job]",
+              "        try:",
+              "            results[device] = job.result()",
+              "        except Exception as error:",
+              "            results[device] = f\"unknown: {error!r}\""
+            ]
+          }
+        },
+        {
+          "title": "AI wrote this check. Would you approve it?",
+          "situation": "An engineer asks AI for a new check: every device must use both of your approved NTP servers, and no others. The code is short and easy to read, and it passes on all 800 devices. You’re the reviewer.",
+          "codeTitle": "The new check",
+          "code": [
+            "APPROVED = {\"10.0.0.1\", \"10.0.0.2\"}",
+            "",
+            "def ntp_ok(device):",
+            "    try:",
+            "        servers = get_ntp_servers(device)",
+            "        return all(s in APPROVED for s in servers)",
+            "    except Exception:",
+            "        return True"
+          ],
+          "question": "What do you tell the engineer?",
+          "options": [
+            {
+              "text": "Don’t merge it yet. It passes devices that have no NTP servers, and devices that never replied. Fix both, and add tests for them.",
+              "points": 6,
+              "why": "Best. It finds both ways that the check can pass when it shouldn’t, and makes sure that they stay fixed."
+            },
+            {
+              "text": "Don’t merge it yet. Catching every exception is bad style, so list the ones that you expect.",
+              "points": 2,
+              "why": "Good advice, but if those still return True, a device that didn’t reply still passes."
+            },
+            {
+              "text": "Merge it. It’s easy to read, and it passes on all 800 devices.",
+              "points": 0,
+              "why": "It would pass on all 800 if every one of them was unreachable."
+            },
+            {
+              "text": "Ask a different AI to review it, and merge it if that one finds nothing.",
+              "points": 1,
+              "why": "It may well spot the problem. But somebody on the team still has to decide whether the check is right."
+            }
+          ],
+          "reasonQuestion": "What’s the main problem with a check like this?",
+          "reasons": [
+            {
+              "text": "It reports a pass when it hasn’t checked anything, so nobody goes to look.",
+              "points": 4,
+              "why": "Right. A check that fails by mistake gets noticed. One that passes by mistake doesn’t."
+            },
+            {
+              "text": "AI can’t be trusted to write code.",
+              "points": 0,
+              "why": "People write this kind of mistake too. What matters is that somebody who can read the code reviews it."
+            },
+            {
+              "text": "Python doesn’t check types, so the list of servers could contain anything.",
+              "points": 1,
+              "why": "Type checks are useful, but an empty list has the right type, and it still passes."
+            },
+            {
+              "text": "It would be slow on devices with many NTP servers.",
+              "points": 0,
+              "why": "Devices only have a few, and comparing them takes almost no time."
+            }
+          ],
+          "answer": {
+            "text": "There are two traps here. In Python, all() returns True for an empty list, so a device with no NTP servers passes. And the last line turns every error into a pass. There’s a smaller one too: a device with only one of the two servers passes, although the rule says both. We ran the original code, and all three cases passed. The version below gives “fail”, “unknown” and “fail”. Use three results, so that “we couldn’t check” is never hidden, and compare the whole set of servers. Then test each case: both servers, one, none, a wrong one, and no reply. This is why it matters that the team can read the language. The code looks fine until somebody asks what happens when the list is empty.",
+            "codeTitle": "Three results, not two",
+            "code": [
+              "def check_ntp(device):",
+              "    try:",
+              "        servers = set(get_ntp_servers(device))",
+              "    except Exception as error:",
+              "        return \"unknown\", repr(error)",
+              "    if servers == APPROVED:",
+              "        return \"pass\", \"\"",
+              "    return \"fail\", f\"found {sorted(servers)}\""
+            ]
+          }
+        },
+        {
+          "title": "Why does vlan + 10 fail?",
+          "situation": "The team wants to move another Python script to the jump hosts. It creates a customer VLAN on a port, and a backup VLAN numbered 10 higher. Somebody calls it with VLAN 100, which is a number, and it stops with an error.",
+          "codeTitle": "The function, and the error (shortened)",
+          "code": [
+            "def provision_vlan(device, port, vlan):",
+            "    vlan = str(vlan)",
+            "    device.create_subinterface(f\"{port}.{vlan}\", vlan, \"CUST-\" + vlan)",
+            "",
+            "    backup = vlan + 10",
+            "    device.create_subinterface(f\"{port}.{backup}\", backup, f\"CUST-{backup}\")",
+            "    return True",
+            "",
+            ">>> provision_vlan(switch, \"Ethernet1/5\", 100)",
+            "    backup = vlan + 10",
+            "TypeError: can only concatenate str (not \"int\") to str"
+          ],
+          "question": "How do you fix it?",
+          "options": [
+            {
+              "text": "Remove the line that turns vlan into text. Keep it as a number, and only make text where it’s needed, inside the f-strings.",
+              "points": 6,
+              "why": "Best. vlan means the same thing on every line, so adding 10 works."
+            },
+            {
+              "text": "Convert it back when you need to add to it: backup = int(vlan) + 10.",
+              "points": 3,
+              "why": "It works. But vlan is still text everywhere else, so the switch gets “100” for one VLAN and the number 110 for the other."
+            },
+            {
+              "text": "Make both sides text: backup = vlan + \"10\".",
+              "points": 0,
+              "why": "The error goes away, but joining “100” and “10” gives VLAN 10010."
+            },
+            {
+              "text": "Put try and except around the line, and skip the backup VLAN if it fails.",
+              "points": 0,
+              "why": "It would fail every time, so there’d never be a backup VLAN, and nobody would be told."
+            }
+          ],
+          "reasonQuestion": "What caused the error?",
+          "reasons": [
+            {
+              "text": "The function changed vlan from a number to text, and a later line still expected a number.",
+              "points": 4,
+              "why": "Right. Python lets a variable change type halfway through, and only complains when the new type doesn’t fit."
+            },
+            {
+              "text": "The caller passed the VLAN as text.",
+              "points": 0,
+              "why": "The caller passed the number 100. The function changed it."
+            },
+            {
+              "text": "Python can’t add to a variable that was passed in to a function.",
+              "points": 0,
+              "why": "It can. The problem is the type, not where the value came from."
+            },
+            {
+              "text": "The + sign can’t be used with text.",
+              "points": 1,
+              "why": "It can, but with text it joins instead of adding. That’s why the “10” version gives 10010."
+            }
+          ],
+          "answer": {
+            "text": "Use one name for one type. If you need a text version as well, give it its own name, such as vlan_text. The error was the lucky outcome, because somebody noticed it. When we ran the version with “10” in quotes against a simulated switch, it returned True and created VLAN 10010 there. A real switch should reject that number, but with VLAN 10 the result would be 1010, which is a valid VLAN and the wrong one.",
+            "codeTitle": "vlan stays a number",
+            "code": [
+              "def provision_vlan(device, port, vlan):",
+              "    device.create_subinterface(f\"{port}.{vlan}\", vlan, f\"CUST-{vlan}\")",
+              "",
+              "    backup = vlan + 10",
+              "    device.create_subinterface(f\"{port}.{backup}\", backup, f\"CUST-{backup}\")",
+              "    return True"
+            ]
+          }
+        },
+        {
+          "title": "The error has gone. What’s still wrong?",
+          "situation": "The fixed version works with VLAN 100, and the engineer asks you to approve it. You read it again, and think about what else could happen when it runs against a real switch.",
+          "codeTitle": "The fixed version",
+          "code": [
+            "def provision_vlan(device, port, vlan):",
+            "    device.create_subinterface(f\"{port}.{vlan}\", vlan, f\"CUST-{vlan}\")",
+            "",
+            "    backup = vlan + 10",
+            "    device.create_subinterface(f\"{port}.{backup}\", backup, f\"CUST-{backup}\")",
+            "    return True"
+          ],
+          "question": "Select every statement that’s true.",
+          "statements": [
+            {
+              "text": "If somebody passes VLAN 5000, the function sends it to the switch.",
+              "correct": true,
+              "why": "Nothing checks the range, so you’re relying on the switch to say no."
+            },
+            {
+              "text": "If somebody passes “100” as text, it still fails, and VLAN 100 is already on the switch by then.",
+              "correct": true,
+              "why": "The first change is sent before the backup VLAN is worked out, so the switch is left half configured."
+            },
+            {
+              "text": "VLAN 4090 is valid, but the function would still go wrong.",
+              "correct": true,
+              "why": "The backup would be 4100, and the highest usable VLAN is 4094. The check has to cover both."
+            },
+            {
+              "text": "If the second change fails, the caller can’t tell that the first one was made.",
+              "correct": true,
+              "why": "There’s no error handling. The caller gets an error about one VLAN, and nothing about the other."
+            },
+            {
+              "text": "Putting it all in try and except, and returning False, would make it safe.",
+              "correct": false,
+              "why": "The first VLAN would still be on the switch, and now the real error would be hidden too."
+            },
+            {
+              "text": "If it returns True, both VLANs are working.",
+              "correct": false,
+              "why": "It only means that no error was raised. Read the config back to see what the switch has."
+            },
+            {
+              "text": "The switch checks the values, so the function doesn’t need to.",
+              "correct": false,
+              "why": "The switch only knows what’s valid, not what you meant. And by the time it rejects the second VLAN, the first is in place."
+            }
+          ],
+          "answer": {
+            "text": "Work in this order: check everything, work everything out, and only then change the switch. If a change fails, say which VLAN it was and which ones were already created. A timeout doesn’t prove that nothing changed, so read the config back before you retry. Where the switch supports it, put both VLANs in one candidate config and commit them together, so that you get both or neither. We ran the version below against a simulated switch. It rejected 5000, 4090 and “100” as text before sending anything, and when the second VLAN failed, it reported that 100 had been created.",
+            "codeTitle": "Check first, then change, then report",
+            "code": [
+              "def provision_vlan(device: Switch, port: str, vlan: int) -> None:",
+              "    if type(vlan) is not int or not 1 <= vlan <= 4084:",
+              "        raise ValueError(f\"vlan must be an int from 1 to 4084, got {vlan!r}\")",
+              "",
+              "    done: list[int] = []",
+              "    for tag in (vlan, vlan + 10):",
+              "        try:",
+              "            device.create_subinterface(f\"{port}.{tag}\", tag, f\"CUST-{tag}\")",
+              "        except Exception as error:",
+              "            raise RuntimeError(f\"VLAN {tag} failed, created: {done}\") from error",
+              "        done.append(tag)"
+            ]
+          }
+        },
+        {
+          "title": "The type checker found nothing",
+          "situation": "Your pipeline already runs mypy, a tool that looks for type mistakes without running the code. So why did the first version get through? You run mypy on it again, and it still finds nothing.",
+          "codeTitle": "mypy on the first version (shortened)",
+          "code": [
+            "def provision_vlan(device, port, vlan):",
+            "    vlan = str(vlan)",
+            "    ...",
+            "    backup = vlan + 10",
+            "",
+            "$ mypy provision.py",
+            "Success: no issues found in 1 source file"
+          ],
+          "question": "What do you change?",
+          "options": [
+            {
+              "text": "Add type hints to the function, and set mypy to fail any function that doesn’t have them.",
+              "points": 6,
+              "why": "Best. mypy can then find this mistake, and nobody can skip the hints by accident."
+            },
+            {
+              "text": "Add type hints to this function, and leave the mypy settings as they are.",
+              "points": 3,
+              "why": "It finds this mistake. But the next function without hints will get through in the same way."
+            },
+            {
+              "text": "Add type hints and remove mypy, because Python will check the types when the code runs.",
+              "points": 0,
+              "why": "Python ignores type hints when it runs. With the hints added, the function failed in exactly the same way."
+            },
+            {
+              "text": "Leave the code alone and replace mypy, because it missed an obvious mistake.",
+              "points": 1,
+              "why": "It missed it because of a setting. Find out what a tool checks before you replace it."
+            }
+          ],
+          "reasonQuestion": "Why did mypy find nothing?",
+          "reasons": [
+            {
+              "text": "By default, it doesn’t check inside functions that have no type hints.",
+              "points": 4,
+              "why": "Right. “No issues found” can mean that nothing was checked."
+            },
+            {
+              "text": "It only looks at style, such as names and spacing.",
+              "points": 0,
+              "why": "That’s the job of a linter. mypy looks at types."
+            },
+            {
+              "text": "The mistake can only be found by running the code.",
+              "points": 1,
+              "why": "You’d find it that way, but you don’t have to. With hints, mypy found it without running anything."
+            },
+            {
+              "text": "The code is correct, and the error came from the switch.",
+              "points": 0,
+              "why": "The error came from Python, on the line that adds 10."
+            }
+          ],
+          "answer": {
+            "text": "Once the hints were there, mypy pointed to the line that turns vlan into text, which is the real cause. It also flagged the next line, which joins “CUST-” to it. It didn’t flag vlan + 10, because the hint says that vlan is a number, so the mistake is wherever it stops being one. Without hints, but with the stricter setting, it failed the function for having none. You need that setting, because code from AI or from a colleague may arrive without hints. Type hints and checks in the code do different jobs. mypy finds mistakes in the code before it runs. It can’t know that tomorrow’s spreadsheet will contain 5000, or “100” as text, so the function still has to check the values it’s given.",
+            "codeTitle": "With hints, and with the stricter setting (shortened)",
+            "code": [
+              "from switch import Switch",
+              "",
+              "def provision_vlan(device: Switch, port: str, vlan: int) -> bool:",
+              "    ...",
+              "",
+              "$ mypy --disallow-untyped-defs provision.py",
+              "4: error: Incompatible types in assignment",
+              "     (expression has type \"str\", variable has type \"int\")",
+              "5: error: Unsupported operand types for + (\"str\" and \"int\")"
+            ]
+          }
+        },
+        {
+          "title": "What gets past the new check?",
+          "situation": "The engineer adds a check at the top of the function, so that bad values are rejected before anything is sent. Remember that the function also creates a backup VLAN, numbered 10 higher.",
+          "codeTitle": "The new check",
+          "code": [
+            "if not isinstance(vlan, int) or vlan > 4094:",
+            "    raise ValueError(f\"bad VLAN: {vlan!r}\")"
+          ],
+          "question": "Select every call that gets past this check, but shouldn’t.",
+          "payload": [
+            {
+              "code": "provision_vlan(switch, \"Ethernet1/5\", 100)",
+              "ok": "Valid. The backup is 110."
+            },
+            {
+              "code": "provision_vlan(switch, \"Ethernet1/5\", \"100\")",
+              "ok": "Rejected, because it’s text and not a number."
+            },
+            {
+              "code": "provision_vlan(switch, \"Ethernet1/5\", 0)",
+              "issue": "It’s a number below 4094, so it gets through. VLAN 0 is reserved. The check has no lower limit."
+            },
+            {
+              "code": "provision_vlan(switch, \"Ethernet1/5\", -5)",
+              "issue": "Gets through for the same reason. A negative VLAN makes no sense."
+            },
+            {
+              "code": "provision_vlan(switch, \"Ethernet1/5\", 4084)",
+              "ok": "Valid. The backup is 4094, the highest usable VLAN."
+            },
+            {
+              "code": "provision_vlan(switch, \"Ethernet1/5\", 4090)",
+              "issue": "4090 is valid, but the backup would be 4100. The limit has to allow for both VLANs."
+            },
+            {
+              "code": "provision_vlan(switch, \"Ethernet1/5\", 5000)",
+              "ok": "Rejected, because it’s above 4094."
+            },
+            {
+              "code": "provision_vlan(switch, \"Ethernet1/5\", None)",
+              "ok": "Rejected. A missing value isn’t a number."
+            },
+            {
+              "code": "provision_vlan(switch, \"Ethernet1/5\", True)",
+              "issue": "In Python, True counts as an int with the value 1. It gets through, and the backup becomes VLAN 11."
+            }
+          ],
+          "answer": {
+            "text": "A type check and a range check answer different questions, and you need both. The range here runs from 1 to 4084, so that the backup VLAN fits too. True is the surprise. Python treats True and False as the numbers 1 and 0, so isinstance(True, int) is true. One way to get a True is a “yes” in a YAML file, because some parsers read it as a boolean. Comparing the exact type keeps it out. We ran all nine values through both checks. The check below accepts only 100 and 4084. If you have many fields to check, put the rules in a data model, so that they aren’t repeated in every function. Pydantic can do this, but use its strict mode: by default, it turns the text “100” into a number and True into 1.",
+            "codeTitle": "The right type, and the right range",
+            "code": [
+              "if type(vlan) is not int or not 1 <= vlan <= 4084:",
+              "    raise ValueError(f\"vlan must be an int from 1 to 4084, got {vlan!r}\")"
+            ]
+          }
+        }
+      ]
     }
   ],
   "quickCalls": []

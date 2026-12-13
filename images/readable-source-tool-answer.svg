@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" width="760" height="320" font-family="Helvetica Neue,Helvetica,Arial,sans-serif"><defs><marker id="m141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="s141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="mc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="sc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="m1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="s1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="ma8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker><marker id="sa8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker></defs><rect width="760" height="320" fill="#fff"/><rect x="15" y="40" width="130" height="85" rx="7" fill="#141210" stroke="#141210" stroke-width="1.6"/>
+<text x="80.0" y="78.5" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">Git</text>
+<text x="80.0" y="95.5" font-size="13" fill="#d6d0c7" text-anchor="middle">your source code</text>
+<rect x="215" y="40" width="150" height="85" rx="7" fill="#fff" stroke="#1f6b3a" stroke-width="1.6"/>
+<text x="290.0" y="70.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Security review</text>
+<text x="290.0" y="87.0" font-size="13" fill="#1f6b3a" text-anchor="middle">reads the code,</text>
+<text x="290.0" y="104.0" font-size="13" fill="#1f6b3a" text-anchor="middle">approves a version</text>
+<rect x="215" y="185" width="150" height="85" rx="7" fill="#fff" stroke="#1f6b3a" stroke-width="1.6"/>
+<text x="290.0" y="215.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Approved mirror</text>
+<text x="290.0" y="232.0" font-size="13" fill="#1f6b3a" text-anchor="middle">fixed versions</text>
+<text x="290.0" y="249.0" font-size="13" fill="#1f6b3a" text-anchor="middle">and hashes</text>
+<rect x="445" y="105" width="160" height="100" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="525.0" y="142.5" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Jump hosts</text>
+<text x="525.0" y="159.5" font-size="13" fill="#5d5850" text-anchor="middle">Python 3.12 in a</text>
+<text x="525.0" y="176.5" font-size="13" fill="#5d5850" text-anchor="middle">virtual environment</text>
+<rect x="660" y="105" width="85" height="100" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="702.5" y="150.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">800</text>
+<text x="702.5" y="169.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">devices</text>
+<line x1="145" y1="82.5" x2="212" y2="82.5" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="365" y1="82.5" x2="442" y2="155.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="365" y1="227.5" x2="442" y2="155.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="605" y1="155.0" x2="657" y2="155.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<text x="380" y="303" font-size="13" fill="#5d5850" text-anchor="middle">The code that security reads is the code that runs</text></svg>
