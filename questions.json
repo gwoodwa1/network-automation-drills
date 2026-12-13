@@ -8,7 +8,7 @@
       "topic": "CI/CD",
       "level": "Intermediate",
       "title": "Design the CI/CD pipeline",
-      "situation": "You run 1,500 devices from an Ansible repository with about 60 changes a week. Today a merge request gets a YAML lint and a peer review, is merged into main, and is then run against production from an engineer’s laptop. Of the last 8 failed changes, 5 rendered bad config, 2 broke after an unpinned Ansible collection updated itself, and 1 exposed a password in Git. You have a lab rack of 6 devices that match production models, and you’ve been asked to design a proper pipeline.",
+      "situation": "You run 1,500 devices from an Ansible repository with about 60 changes a week. Today a merge request gets a YAML lint and a peer review, is merged into main, and is then run against production from an engineer’s laptop. Of the last 8 failed changes, 5 rendered bad config, 2 broke after an unpinned Ansible collection updated itself, and 1 exposed a password in Git. The repository also holds your own Python filters and check scripts, which have no tests. You have a lab rack of 6 devices that match production models, and you’ve been asked to design a proper pipeline.",
       "images": [
         {
           "src": "images/cicd-pipeline.svg",
@@ -37,7 +37,7 @@
       "question": "What has to happen before a change can merge into main?",
       "options": [
         {
-          "text": "Run linters, security and dependency checks and config validation on the merge request, then merge. Test main in the lab every night.",
+          "text": "Run linters, unit tests, security and dependency checks and config validation on the merge request, then merge. Test main in the lab every night.",
           "points": 20,
           "why": "Good early checks, but a faulty change can sit in main until morning, mixed in with the rest of the day’s changes."
         },
@@ -47,12 +47,12 @@
           "why": "The lab test is automatic, but it comes too late. Main is broken until the revert, and others may have branched from it."
         },
         {
-          "text": "Run linters, security and dependency checks and validation, then deploy to the lab with pre- and post-checks. Merge only if all pass.",
+          "text": "Run linters, unit tests, security and dependency checks and validation, then deploy to the lab with pre- and post-checks. Merge only if all pass.",
           "points": 40,
           "why": "Best. Cheap checks fail fast, the lab proves the change on real devices, and main only receives tested work."
         },
         {
-          "text": "Deploy every push straight to the lab with pre- and post-checks, then run linters, security and dependency checks before the merge.",
+          "text": "Deploy every push straight to the lab with pre- and post-checks, then run linters, unit tests, security and dependency checks before the merge.",
           "points": 18,
           "why": "It has the right checks in the wrong order. Simple typos use up lab time, and unscanned code runs against devices."
         }
@@ -68,6 +68,10 @@
         },
         {
           "text": "Fast, cheap checks should run first, so most mistakes never reach the lab",
+          "weight": "supporting"
+        },
+        {
+          "text": "Your own filters and check scripts are code, so they need unit tests that run without a device",
           "weight": "supporting"
         },
         {
@@ -108,10 +112,10 @@
         ]
       },
       "answer": {
-        "text": "Order the stages from cheap to costly and make every one a required check. Lint first, then scan for secrets, vulnerable packages and unpinned dependencies, then render and validate the configs. Next, lock the lab, capture pre-checks, deploy, and compare post-checks with that baseline. If anything fails, roll back the lab and block the merge. If everything passes and two reviewers approve, merge into main. Production is a separate, approved rollout from main, starting with a canary.",
+        "text": "Order the stages from cheap to costly and make every one a required check. Start with lint and unit tests, which run your own filters and check scripts against mocked devices. Scan for secrets, vulnerable packages and unpinned dependencies, then render and validate the configs. Next, lock the lab, capture pre-checks, deploy, and compare post-checks with that baseline. If anything fails, roll back the lab and block the merge. If everything passes and two reviewers approve, merge into main. Production is a separate, approved rollout from main, starting with a canary.",
         "image": {
           "src": "images/cicd-pipeline-answer.svg",
-          "alt": "On every merge request: lint, security and package checks, validation, then a lab deploy with pre- and post-checks. A pass leads to the merge gate, main and a staged production rollout. A failure rolls back the lab and blocks the merge",
+          "alt": "On every merge request: lint and unit tests, security and package checks, validation, then a lab deploy with pre- and post-checks. A pass leads to the merge gate, main and a staged production rollout. A failure rolls back the lab and blocks the merge",
           "caption": "Reference design: nothing reaches main until the lab has passed."
         }
       },
@@ -224,6 +228,85 @@
           ],
           "answer": {
             "text": "Poll for the state you want, with a time limit, instead of sleeping for a fixed time. Compare the neighbours and route counts with the pre-check baseline, and record how long convergence took, because a rising time is useful information in itself. Track how often each check fails and then passes unchanged. If a check does that regularly, give it an owner and fix it quickly."
+          }
+        },
+        {
+          "title": "The unit tests all pass",
+          "situation": "You’ve added unit tests for your own Python code. They use mocks, which stand in for real devices and give fixed replies, so the tests finish in seconds. A change to the BGP post-check passes every test. In the lab, the post-check then says that every BGP session is down, although they’re all up. The mock’s reply was written by hand, and the lab routers have been upgraded since.",
+          "codeTitle": "The check, its unit test, and the lab router’s reply",
+          "code": [
+            "def session_is_up(device, peer):",
+            "    reply = xmltodict.parse(device.get_bgp(peer))",
+            "    return reply[\"neighbor\"][\"state\"] == \"Established\"",
+            "",
+            "def test_session_up():",
+            "    device = Mock()",
+            "    device.get_bgp.return_value = (",
+            "        \"<neighbor><state>Established</state></neighbor>\")",
+            "    assert session_is_up(device, \"192.0.2.1\")",
+            "",
+            "Lab router:  <neighbor><state>ESTABLISHED</state></neighbor>"
+          ],
+          "question": "What do you change?",
+          "options": [
+            {
+              "text": "Keep the unit tests as a required early check, but use replies recorded from real devices on each OS version. Keep the lab stage after them.",
+              "points": 6,
+              "why": "Best. The tests stay fast and become realistic, and the lab still catches what nobody has recorded yet."
+            },
+            {
+              "text": "Correct this mock and the check, and ask reviewers to look carefully at any mock that’s written by hand.",
+              "points": 3,
+              "why": "Fixes today’s fault. But a reviewer can’t tell that a reply is out of date just by reading it."
+            },
+            {
+              "text": "Remove the mocks and run every test against the lab routers, so that the replies are always real.",
+              "points": 2,
+              "why": "The replies would be real, but every small mistake would then use lab time, and faults such as timeouts are hard to cause on demand."
+            },
+            {
+              "text": "Require the unit tests to cover 100% of the code before a change can go to the lab.",
+              "points": 1,
+              "why": "This function was already fully covered. Coverage shows which lines ran, not whether the mock was right."
+            }
+          ],
+          "reasonQuestion": "Why?",
+          "reasons": [
+            {
+              "text": "A mock only proves that the code handles the reply you gave it. Unit tests check your logic, and the lab checks what you assumed about the device.",
+              "points": 4,
+              "why": "Right. You need both, and the quick one should run first."
+            },
+            {
+              "text": "Mocks are unreliable, so a passing unit test tells you very little.",
+              "points": 0,
+              "why": "It tells you that the logic works for a known reply. That’s useful, as long as the reply is realistic."
+            },
+            {
+              "text": "The lab is the real test, so unit tests are mainly there to save lab time.",
+              "points": 1,
+              "why": "They do save lab time. They can also test replies the lab rarely produces, such as errors and timeouts."
+            },
+            {
+              "text": "The router is at fault, because an upgrade shouldn’t change its replies.",
+              "points": 0,
+              "why": "Replies do change between releases, whether or not they should. Your checks need to cope, or fail clearly."
+            }
+          ],
+          "answer": {
+            "text": "Make unit tests a required check, so that a change can’t reach the lab until they pass. Mock the connection to the device, not the code you’re testing. Record replies from real devices, remove anything sensitive, and store them in Git by platform and OS version. Record them again as part of every OS upgrade. Then test the bad cases as well as the good ones: a timeout, an <rpc-error>, an empty reply, a session that’s down, and the text “false” where you expect a boolean. Lint and the security scans don’t depend on the unit tests, so run them side by side, and engineers see every problem at once. If the lab still finds a fault, record that reply and add it as a new test.",
+            "codeTitle": "One test, run against every recorded reply",
+            "code": [
+              "@pytest.mark.parametrize(\"file, expected\", [",
+              "    (\"old-release/bgp-up.xml\", True),",
+              "    (\"new-release/bgp-up.xml\", True),",
+              "    (\"new-release/bgp-down.xml\", False),",
+              "])",
+              "def test_session_state(file, expected):",
+              "    device = Mock()",
+              "    device.get_bgp.return_value = read_reply(file)",
+              "    assert session_is_up(device, \"192.0.2.1\") is expected"
+            ]
           }
         },
         {
@@ -384,7 +467,7 @@
             }
           ],
           "answer": {
-            "text": "Test the result of the merge, not only the branch. A merge queue (called a merge train in GitLab) takes approved changes in order, combines each one with the latest main, and runs the required checks on that. To save lab time, run lint, scans and validation on every push, and the lab stage only in the queue. Config validation should also catch references to things that don’t exist, which would have found this fault in minutes.",
+            "text": "Test the result of the merge, not only the branch. A merge queue (called a merge train in GitLab) takes approved changes in order, combines each one with the latest main, and runs the required checks on that. To save lab time, run lint, unit tests, scans and validation on every push, and the lab stage only in the queue. Config validation should also catch references to things that don’t exist, which would have found this fault in minutes.",
             "image": {
               "src": "images/cicd-merge-queue.svg",
               "alt": "Change A and change B both passed against this morning’s main. They enter a merge queue one at a time, and a full test run combines current main with the next change. A pass goes to main, and a failure goes back to its author",
@@ -1556,6 +1639,351 @@
           ],
           "answer": {
             "text": "Treat each OS release as its own target, with its own pinned YANG, generated classes and mapping. Read the running version from the switch, or from inventory you have checked, and choose the mapping from that. Compare the YANG of the old and new releases in the pipeline, so moved or removed leaves appear before the upgrade starts. The service model and the tenant data stay the same."
+          }
+        }
+      ]
+    },
+    {
+      "id": "netconf-rollout",
+      "track": "Automation design",
+      "topic": "Scaling network automation",
+      "level": "Advanced",
+      "title": "Roll out a NETCONF change to 2,500 routers",
+      "situation": "You need to deploy a large config change to 2,500 PE routers over NETCONF. They work in redundant pairs and run a mix of hardware and software releases. Some have Routing Engines with little CPU to spare. You have a lab, a four-hour change window, and can generate the XML in Go or Python. You’ve been asked to keep the rollout short, and to prove that the change took effect on every router.",
+      "images": [
+        {
+          "src": "images/netconf-rollout.svg",
+          "alt": "A large change, built as XML in Go or Python, has to reach 2,500 PE routers in redundant pairs, including some with little CPU to spare. Which routers go first, and how many at once, is undecided",
+          "caption": "The decision: which routers go first, and how many at once?"
+        }
+      ],
+      "facts": [
+        {
+          "value": "2,500",
+          "label": "PE routers"
+        },
+        {
+          "value": "1,250",
+          "label": "redundant pairs"
+        },
+        {
+          "value": "Mixed",
+          "label": "hardware and software"
+        },
+        {
+          "value": "4 hours",
+          "label": "change window"
+        }
+      ],
+      "question": "How do you roll it out?",
+      "options": [
+        {
+          "text": "Build a targeted edit and test it on the weakest router in the lab. Use a small canary, then waves with fleet and site limits and agreed stop rules.",
+          "points": 40,
+          "why": "Best. The lab sets a safe pace, the canary proves the change on live services, and the limits contain any damage."
+        },
+        {
+          "text": "Build a targeted edit and test it in the lab and on a small canary. If both pass, send it to all the remaining routers at once.",
+          "points": 16,
+          "why": "A good start. But the canary never tested 2,400 sessions at once, and both routers in every pair would change together."
+        },
+        {
+          "text": "Build a targeted edit and apply it to one router at a time, with full post-checks on each before moving to the next.",
+          "points": 18,
+          "why": "Limits any damage to one router. But at only two minutes each, 2,500 routers would take about 83 hours."
+        },
+        {
+          "text": "Rewrite the tool in Go to stream compact XML, then start with the newest routers, where the change will finish soonest.",
+          "points": 8,
+          "why": "Speeds up the sending before anybody has measured it, and leaves the routers most likely to struggle until last."
+        }
+      ],
+      "factors": [
+        {
+          "text": "The weakest Routing Engine should set the edit size and the pace, not the average one",
+          "weight": "critical"
+        },
+        {
+          "text": "Both routers in a redundant pair must never be changed in the same wave",
+          "weight": "critical"
+        },
+        {
+          "text": "A targeted edit gives each router less to process, and is easier to check afterwards",
+          "weight": "supporting"
+        },
+        {
+          "text": "Limits are needed per site as well as for the fleet, with sessions left free for other tools",
+          "weight": "supporting"
+        },
+        {
+          "text": "The rules for pausing should be agreed before the rollout starts, not during a problem",
+          "weight": "supporting"
+        },
+        {
+          "text": "When a router replies <ok/> to the edit, the change is live",
+          "weight": "trap"
+        },
+        {
+          "text": "The faster the tool can send XML, the sooner the rollout will finish",
+          "weight": "trap"
+        }
+      ],
+      "pushback": {
+        "challenge": "The canary routers were fine. Why not open it up to all 2,500 now, and be finished in ten minutes?",
+        "replies": [
+          {
+            "text": "Best practice is to roll out in stages, and the change board will expect to see that. It’s better to be slow and safe than to rush something this big.",
+            "points": 7,
+            "why": "The right plan, but it rests on best practice. It gives no numbers, and no reason that applies to this network."
+          },
+          {
+            "text": "The canary proved the change, not the load, and going all at once would hit both routers in every pair. The slowest took six minutes with checks, so 25 waves of 100 take two and a half hours. That fits tonight’s window.",
+            "points": 25,
+            "why": "Strong: says what the canary didn’t prove, names the worst outcome, and shows that the safer plan still fits."
+          },
+          {
+            "text": "Fair point. The canary is there to give us confidence, and it passed. We’ll open it up, and watch the dashboards closely in case anything goes wrong.",
+            "points": 3,
+            "why": "By the time a dashboard shows a problem, every router already has the change."
+          }
+        ]
+      },
+      "answer": {
+        "text": "Send only the keys and fields that need to change. In the lab, start with the weakest router and the largest payload, and measure CPU, memory, edit time, commit time and service health. Then change a few production routers, never both in a pair. After that, use a fixed pool of workers with limits for the fleet, each site and each pair. Run one transaction per router and reuse its session. Log the time of each phase with a change ID, device, session, message ID and attempt. Record three results separately: the edit was accepted, the commit succeeded, and the service is healthy. Pause when a stop rule is met, and raise the pace only when the measurements allow it.",
+        "image": {
+          "src": "images/netconf-rollout-answer.svg",
+          "alt": "The change is tested in the lab on the weakest router with the largest payload, then on a canary with one router from each chosen pair, then in waves capped per fleet and per site. Post-checks follow the canary and every wave, and pause the rollout if a stop rule is met",
+          "caption": "Reference design: each step has to pass its checks before the next one starts."
+        }
+      },
+      "coaching": "Write down your stop rules before the first router changes. For example: pause if any router’s result is unknown, if a BGP session doesn’t come back within two minutes, or if commits take twice as long as they did in the lab.",
+      "followUps": [
+        {
+          "title": "Which part do you speed up first?",
+          "situation": "You’ve timed the change on the slowest router in the lab. The team wants to make the rollout faster and has four suggestions, but there’s only time to try one before the change window.",
+          "codeTitle": "One change on the slowest router",
+          "code": [
+            "XML upload        0.3 s",
+            "<edit-config>     8.0 s",
+            "<commit>         45.0 s"
+          ],
+          "question": "Which do you try first?",
+          "options": [
+            {
+              "text": "Compare different edit and commit sizes on that router, then use the canary results to decide how many routers to change at once.",
+              "points": 6,
+              "why": "Best. It works on the 53 seconds the router spends applying the change, then on how many routers can do that in parallel."
+            },
+            {
+              "text": "Strip the whitespace used for layout out of the XML, so that there’s less to send and less for the router to read.",
+              "points": 2,
+              "why": "Easy and worth doing, but the whole upload takes 0.3 seconds. It might trim the edit slightly, and it won’t shorten the commit much."
+            },
+            {
+              "text": "Switch the tool from Python to Go, so that it builds and sends the XML faster.",
+              "points": 1,
+              "why": "It may help the server that runs the tool, but the router would still need 53 seconds."
+            },
+            {
+              "text": "Turn on NETCONF 1.1 chunking, so that the router can apply the change in smaller pieces.",
+              "points": 0,
+              "why": "Chunking only changes how a message is sent over SSH. The router still handles it as one request."
+            }
+          ],
+          "reasonQuestion": "Why?",
+          "reasons": [
+            {
+              "text": "The commit is about 84% of the time. Even an instant upload would save less than 1%.",
+              "points": 4,
+              "why": "Right. Measure first, then work on the biggest part."
+            },
+            {
+              "text": "Smaller messages are always quicker, so the XML is the best place to start.",
+              "points": 0,
+              "why": "The size of the message isn’t what’s slow here. Splitting one commit into many could even take longer."
+            },
+            {
+              "text": "Python is too slow to manage 2,500 routers.",
+              "points": 0,
+              "why": "The tool spends most of its time waiting for routers to reply, and that takes the same time in any language."
+            },
+            {
+              "text": "Any improvement is worth having when it’s multiplied by 2,500 routers.",
+              "points": 1,
+              "why": "True, but that applies even more to the largest part."
+            }
+          ],
+          "answer": {
+            "text": "Start with the commit. On that router, compare one large commit with several smaller ones, and measure CPU and service health as well as time. Extra requests and commits cost time, but a very large one can overload a weak Routing Engine. Where the router has a candidate config, related edits can be staged together and committed once. Then tune how many routers run at once, because that shortens the whole rollout without making any router work faster. Compact XML saves bytes, and streaming can save memory on the server, if the client supports it. Neither changes how long the commit takes.",
+            "image": {
+              "src": "images/netconf-rollout-timing.svg",
+              "alt": "A bar showing 53.3 seconds for one change: 0.3 seconds of upload, 8 seconds of edit and 45 seconds of commit",
+              "caption": "Go, compact XML and chunking mostly affect the thin red strip on the left."
+            }
+          }
+        },
+        {
+          "title": "No reply to the commit",
+          "situation": "During the third wave, one router accepts the edit. The tool sends the commit, but after 60 seconds there’s no reply and the SSH session drops. The router still answers ping. The tool needs to record a result and decide what to do next.",
+          "codeTitle": "The log for this router (UTC)",
+          "code": [
+            "01:14:02.118  message 101  edit-config sent",
+            "01:14:10.204  message 101  <ok/> received",
+            "01:14:10.391  message 102  commit sent",
+            "01:15:10.391  message 102  timed out, session closed"
+          ],
+          "question": "What should the tool do?",
+          "options": [
+            {
+              "text": "Record the result as unknown. Reconnect, compare the running config with the intended change, and only then decide whether to retry.",
+              "points": 6,
+              "why": "Best. It finds out what happened before doing anything else."
+            },
+            {
+              "text": "Wait a short, random time and send the whole change again, because applying the same config twice does no harm.",
+              "points": 2,
+              "why": "Often harmless, but not always. The first commit may still be running, and some operations, such as “create”, fail the second time."
+            },
+            {
+              "text": "Record a failure and send the rollback, so that the router is back in a known state.",
+              "points": 1,
+              "why": "The state isn’t known yet. If the commit never happened, a rollback could undo somebody else’s earlier change."
+            },
+            {
+              "text": "Record a success, because the router accepted the edit and still answers ping.",
+              "points": 0,
+              "why": "The <ok/> was for the edit. Ping only shows that the router is up."
+            }
+          ],
+          "reasonQuestion": "Why?",
+          "reasons": [
+            {
+              "text": "A timeout only says that no reply arrived. The router may have applied the change, rejected it, or still be working on it.",
+              "points": 4,
+              "why": "Right. The reply was lost, and the result along with it."
+            },
+            {
+              "text": "A commit that takes longer than 60 seconds has failed.",
+              "points": 0,
+              "why": "The 60 seconds is the tool’s limit, not the router’s. A busy router may simply need longer."
+            },
+            {
+              "text": "Retries with increasing delays are the standard way to handle timeouts.",
+              "points": 1,
+              "why": "They suit failures before the edit was sent, such as a refused connection. After a commit, check first."
+            },
+            {
+              "text": "If the session drops, NETCONF always cancels the commit.",
+              "points": 0,
+              "why": "Only a confirmed commit works that way, and only if it was sent without a persist ID. A normal commit may already be live."
+            }
+          ],
+          "answer": {
+            "text": "Treat it as unknown, and hold back the other router in the pair. Reconnect, and compare the relevant part of the running config with what you intended. If it’s there, run the post-checks. If it’s missing, make sure that the first commit isn’t still running, then retry. Take care with confirmed commits. Under the NETCONF standard, if the session drops and you didn’t set a persist ID, the router must undo the change. So you could see the new config when you reconnect, and lose it moments later. With a persist ID, a new session can confirm the commit before its timer runs out. Check that your routers support this, and test it in the lab by cutting the session on purpose.",
+            "codeTitle": "What to do with each kind of failure",
+            "code": [
+              "connection refused, nothing sent     retry, with growing random delays",
+              "schema or permission error           stop and fix, don’t retry",
+              "no reply after an edit or a commit   unknown: reconnect and compare"
+            ]
+          }
+        },
+        {
+          "title": "What do you know about NETCONF at scale?",
+          "situation": "A colleague is writing the runbook for the rollout, and has drafted these statements.",
+          "question": "Select every statement that’s true.",
+          "statements": [
+            {
+              "text": "An <ok/> reply to an edit of the candidate config means the edit was accepted, not that it’s live.",
+              "correct": true,
+              "why": "The change goes live with the commit. Whether the service works is a third question, for the post-checks."
+            },
+            {
+              "text": "A commit can include edits that another session left in the candidate config.",
+              "correct": true,
+              "why": "The candidate can be shared between sessions, so lock it before you edit and unlock it when you’ve finished."
+            },
+            {
+              "text": "Junos can limit both the number of NETCONF sessions and the rate of new connections.",
+              "correct": true,
+              "why": "The settings are connection-limit and rate-limit. Juniper’s documentation gives defaults of 75 sessions and 150 new connections a minute. Check your own routers, and leave room for other tools."
+            },
+            {
+              "text": "With NETCONF 1.1 chunking, the router applies each chunk as it arrives.",
+              "correct": false,
+              "why": "Chunks only mark out the message while it’s sent over SSH. The router handles the whole request as one operation."
+            },
+            {
+              "text": "You can safely strip all the whitespace from the XML, including inside values.",
+              "correct": false,
+              "why": "Spaces and line breaks between elements are only layout. Inside a description or a login banner, they’re part of the config."
+            },
+            {
+              "text": "If an edit fails with a permission error, retry it with a longer delay each time.",
+              "correct": false,
+              "why": "It will fail every time. Retry temporary faults, and send permission and schema errors to a person."
+            },
+            {
+              "text": "Go’s xml.NewEncoder keeps memory use low, whichever NETCONF client you use.",
+              "correct": false,
+              "why": "It can write the XML bit by bit, but if the client collects the whole message before sending it, the saving is lost."
+            }
+          ],
+          "answer": {
+            "text": "Be clear about what each reply proves. An <ok/> to the edit means it was accepted, an <ok/> to the commit means the config was committed, and only a post-check shows that the service works. Lock a shared candidate, so you commit only your own edits. Find out the session limits before you choose the number of workers, and don’t use them all. Remove layout whitespace, but leave values alone. And check every claim about streaming or chunking against the client and the router you actually use."
+          }
+        },
+        {
+          "title": "The server runs out of memory",
+          "situation": "The rollout tool is written in Python and uses ncclient. Before it starts, it builds the XML for all 2,500 routers and puts it in a queue for 50 workers. Each payload is about 4 MB. In rehearsal, the server ran out of memory before the first router was changed.",
+          "question": "What do you change first?",
+          "options": [
+            {
+              "text": "Queue only the router names and a reference to their data. Each worker builds its own XML when it starts a router, and drops it afterwards.",
+              "points": 6,
+              "why": "Best. Only the payloads in use are in memory: about 50 at a time instead of 2,500."
+            },
+            {
+              "text": "Write all 2,500 payloads to disk before the start, and have each worker read its file when it’s needed.",
+              "points": 4,
+              "why": "Also fixes the queue, and leaves a record of what was sent. But the files can go out of date, and may contain secrets that need protecting."
+            },
+            {
+              "text": "Build each payload with a Python generator, so that it’s streamed to the router and never held in memory.",
+              "points": 2,
+              "why": "Only helps if the client can send it in pieces. ncclient takes the complete message, so each worker still holds a full copy."
+            },
+            {
+              "text": "Rewrite the tool in Go, which uses less memory than Python for the same work.",
+              "points": 1,
+              "why": "Go may use less for each payload, but a queue of 2,500 finished payloads would still be about 10 GB."
+            }
+          ],
+          "reasonQuestion": "Why?",
+          "reasons": [
+            {
+              "text": "Memory should depend on how many routers are being changed now, not on the size of the fleet.",
+              "points": 4,
+              "why": "Right. The same design then works for 2,500 routers or 25,000."
+            },
+            {
+              "text": "Python can’t release memory until the program ends.",
+              "points": 0,
+              "why": "It can reuse memory once nothing refers to the data. Here, the queue refers to all of it."
+            },
+            {
+              "text": "Fewer workers would solve it, because each one uses memory.",
+              "points": 1,
+              "why": "Workers do use memory, but the server ran out while filling the queue, before any of them had started."
+            },
+            {
+              "text": "XML takes up too much space, so the payloads should be compressed.",
+              "points": 0,
+              "why": "The client still needs the uncompressed XML to send it, and the queue would still grow with the fleet."
+            }
+          ],
+          "answer": {
+            "text": "Build late, and limit how much is in use. 2,500 payloads of 4 MB is about 10 GB, while 50 is about 200 MB. Allow for more than that, because each worker may hold the XML tree, the text and the encoded bytes at the same time. If sizes vary a lot, limit the total bytes in use as well as the number of workers. In Go, xml.NewEncoder can write straight to a stream, but check that the NETCONF client accepts one and doesn’t collect the whole message first. Keep a hash of each payload in the log, so you can prove later what was sent."
           }
         }
       ]

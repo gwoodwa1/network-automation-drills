@@ -12,8 +12,9 @@ Each drill gives you a realistic situation. You choose a design, say why, answer
 
 | Scenario | What it covers |
 |---|---|
-| **Design the CI/CD pipeline** | Linting, security and dependency checks, lab deployment with pre- and post-checks, branch protection, merge queues |
+| **Design the CI/CD pipeline** | Linting, unit tests with mocks, security and dependency checks, lab deployment with pre- and post-checks, branch protection, merge queues |
 | **Build a validation layer for config deployment** | Jinja2 and CLI compared with typed models and NETCONF, YANG, OpenConfig, type safety, data that is silently dropped |
+| **Roll out a NETCONF change to 2,500 routers** | Canaries and waves, concurrency limits, commit timeouts, retries, memory use |
 
 In the second scenario, your choice decides what happens next and which follow-up questions you get.
 
