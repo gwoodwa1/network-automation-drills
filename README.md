@@ -82,3 +82,7 @@ Add `onlyIf` to a follow-up to ask it only after particular choices.
 | `questions.schema.json` | Describes the format of `questions.json` |
 | `embed.py` | Copies the questions into the page |
 | `images/` | Diagrams |
+
+## Licence
+
+[MIT](LICENSE). You can use, change and share the code and the questions, as long as you keep the copyright notice.
