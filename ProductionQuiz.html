@@ -2602,6 +2602,86 @@ footer.wrap{padding-block:20px 40px;color:var(--mut);font-size:14px}
    "coaching": "Keep two separate limits: how many jobs can run, and how many routers can be out of service. The first protects your tools, and the second protects your customers.",
    "followUps": [
     {
+     "title": "Copying the image without flooding the network",
+     "situation": "Before the first change window, the new image has to reach all 1,200 routers. It’s copied from one file server, over the management network. That network also carries SSH, TACACS, alarms and monitoring. The first change window is two weeks away.",
+     "codeTitle": "What you have to work with",
+     "code": [
+      "image                         2 GB",
+      "routers                       1,200",
+      "file server link              1 Gb/s",
+      "smallest link to a site       50 Mb/s",
+      "total to copy                 2.4 TB"
+     ],
+     "question": "How do you copy the image?",
+     "options": [
+      {
+       "text": "Copy it in waves over several days. Limit the number of copies, in total and per site, and the speed of each one. Pause if the network slows down.",
+       "points": 6,
+       "why": "Best. The total load has a known ceiling, small sites are protected, and there’s always room for SSH, TACACS and alarms."
+      },
+      {
+       "text": "Put a copy on a file server in each region, so that routers fetch it from nearby, and let each region run at its own pace.",
+       "points": 4,
+       "why": "Takes most of the load off the central link, and works well with the best answer. But the links to small sites still need limits."
+      },
+      {
+       "text": "Copy it in waves of 25 routers, and start the next wave when the last one has finished.",
+       "points": 3,
+       "why": "Half of the answer. With no speed limit, 25 copies can still fill the 1 Gb/s link, and just one can fill a 50 Mb/s site link."
+      },
+      {
+       "text": "Limit each copy to 20 Mb/s, and start them all together so that they finish sooner.",
+       "points": 2,
+       "why": "The other half of the answer. 1,200 copies at 20 Mb/s would need 24 Gb/s, and the file server has 1 Gb/s."
+      },
+      {
+       "text": "Start all the copies at midnight, when the management network is quiet.",
+       "points": 0,
+       "why": "Alarms and TACACS are needed at night too, and fewer people are around to notice if they stop working."
+      }
+     ],
+     "reasonQuestion": "Why?",
+     "reasons": [
+      {
+       "text": "The load is the number of copies multiplied by the speed of each one, so you have to limit both, and check every link they cross.",
+       "points": 4,
+       "why": "Right. A total that suits the file server can still be far too much for a small site."
+      },
+      {
+       "text": "Waves make it easier to notice a damaged image before it has reached every router.",
+       "points": 1,
+       "why": "A real benefit, and a good reason to check the first few. But it doesn’t protect the network."
+      },
+      {
+       "text": "If the management network fills up, the copies will only take longer.",
+       "points": 0,
+       "why": "Everything else that uses it slows down or fails too, including the logins and alarms you’d need to fix a problem."
+      },
+      {
+       "text": "It’s only the management network, so customers can’t be affected.",
+       "points": 0,
+       "why": "Not directly. But if a router fails while you can’t log in or see its alarms, customers will wait longer for a repair."
+      }
+     ],
+     "answer": {
+      "text": "Work it out before you start. At 20 Mb/s, one copy takes about 13 minutes. 25 at a time use 500 Mb/s, which is half of the link, and all 1,200 finish in about 11 hours of copying. Spread that over several days. Then check the small sites: one copy takes 40% of a 50 Mb/s link, so allow one at a time there. Set the speed limit on the file server if the routers can’t limit it themselves, and mark the traffic as low priority, so that SSH, TACACS and alarms go first. Start with a few routers. Watch delay and packet loss on the management network, along with router CPU, and pause if they go past an agreed limit. Make sure that a failed copy waits before it tries again, or retries could bring the load straight back. Finally, check free space before each copy and the checksum after it.",
+      "image": {
+       "src": "images/router-upgrades-copy.svg",
+       "alt": "A file server limits each copy to 20 megabits a second. 25 copies use half of the 1 gigabit management network and leave the rest free. Large sites take several copies at once, and a small site on a 50 megabit link takes one at a time",
+       "caption": "Two limits work together: how many copies, and how fast each one goes."
+      },
+      "codeTitle": "The two limits, with Ansible and an nginx file server",
+      "code": [
+       "# Ansible: no more than 25 copies at once",
+       "# forks must be 25 or more: the default of 5 would allow only 5",
+       "throttle: 25",
+       "",
+       "# nginx: 2.5 MB/s for each download, which is 20 Mb/s",
+       "limit_rate 2500k;"
+      ]
+     }
+    },
+    {
      "title": "Would you approve this wave?",
      "situation": "The next wave is waiting for your approval. The target is release 7.4, which can only be installed from 7.1 or later, and needs 4 GB of free space. The pre-checks finished a minute ago.",
      "codeTitle": "What each column means",
