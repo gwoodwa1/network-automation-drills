@@ -4148,6 +4148,750 @@ footer.wrap{padding-block:20px 40px;color:var(--mut);font-size:14px}
      }
     }
    ]
+  },
+  {
+   "id": "streaming-telemetry",
+   "track": "Automation design",
+   "topic": "Choosing from requirements",
+   "level": "Advanced",
+   "title": "Build a real-time telemetry collector",
+   "situation": "You need to collect streaming telemetry over gNMI from 3,000 routers. Each one keeps a stream open all day, and together they send 2 million updates a second. Alerts must go out within a second. Many of them compare the two ends of a link, so one program has to hold the latest values from every router in memory. It runs on a single server with 8 CPU cores. A Python prototype, in one process, stopped at about 700,000 updates a second, and adding threads didn’t help. Your engineers can maintain Go and Python, but not Rust or C++.",
+   "images": [
+    {
+     "src": "images/streaming-telemetry.svg",
+     "alt": "3,000 routers stream 2 million gNMI updates a second into one collector on a server with 8 cores. The collector sends alerts within a second and passes the data on to Kafka",
+     "caption": "One program has to keep up with every router at once."
+    }
+   ],
+   "facts": [
+    {
+     "value": "3,000",
+     "label": "streams, open all day"
+    },
+    {
+     "value": "2 million",
+     "label": "updates a second"
+    },
+    {
+     "value": "1 second",
+     "label": "from update to alert"
+    },
+    {
+     "value": "One process",
+     "label": "holds the latest values"
+    },
+    {
+     "value": "8 cores",
+     "label": "on a single server"
+    },
+    {
+     "value": "700,000 a second",
+     "label": "the Python prototype’s limit"
+    },
+    {
+     "value": "Go and Python",
+     "label": "the team can maintain"
+    },
+    {
+     "value": "Rust and C++",
+     "label": "the team can’t"
+    }
+   ],
+   "question": "What do you build the collector in?",
+   "options": [
+    {
+     "text": "Go. Run one process with a goroutine for each stream, and share the latest values between them.",
+     "points": 40,
+     "why": "The only option that meets every requirement. One process can use all 8 cores, and the team can maintain it."
+    },
+    {
+     "text": "Python. Run one process with asyncio, and handle all 3,000 streams in a single event loop.",
+     "points": 6,
+     "why": "Ruled out. An event loop is good at waiting, but this work is mostly decoding, and it would run on one core. The prototype already fell short."
+    },
+    {
+     "text": "Rust. Run one process with an async task for each stream, and share the latest values between them.",
+     "points": 14,
+     "why": "Fast enough, but nobody on the team could maintain it. This runs all day, every day, and somebody has to fix it when it breaks."
+    },
+    {
+     "text": "C++. Run one process with a pool of threads, and share the latest values between them.",
+     "points": 8,
+     "why": "Fast enough too. But nobody on the team could maintain it, and memory mistakes in code with many threads are hard to find."
+    }
+   ],
+   "factors": [
+    {
+     "text": "2 million updates a second need several CPU cores working at the same time",
+     "weight": "critical"
+    },
+    {
+     "text": "The latest values have to be in one process, because alerts compare the two ends of a link",
+     "weight": "critical"
+    },
+    {
+     "text": "The team has to be able to maintain a service that runs all day, every day",
+     "weight": "supporting"
+    },
+    {
+     "text": "Go can run thousands of streams at once, each in simple code of its own",
+     "weight": "supporting"
+    },
+    {
+     "text": "There are well-used gNMI packages and tools written in Go",
+     "weight": "supporting"
+    },
+    {
+     "text": "gNMI only works with Go",
+     "weight": "trap"
+    },
+    {
+     "text": "Python can’t hold 3,000 connections open at once",
+     "weight": "trap"
+    }
+   ],
+   "pushback": {
+    "challenge": "Why not run eight Python processes, one on each core, and give each of them a share of the routers? That would be fast enough.",
+    "replies": [
+     {
+      "text": "Go is faster than Python, and most cloud and network tools use it now. It’s the better long-term choice.",
+      "points": 7,
+      "why": "It may be, but it doesn’t answer the question. Eight processes might well be fast enough."
+     },
+     {
+      "text": "It might keep up with the decoding. But the two ends of a link would often be in different processes, so they’d have to pass values to each other all day. We’d be adding a system to build and run. In Go, one process uses every core and sees every router.",
+      "points": 25,
+      "why": "Strong: accepts the part that’s true, then shows which requirement the idea breaks."
+     },
+     {
+      "text": "Good point. We’ll run eight Python processes, and only compare links where both routers are in the same one.",
+      "points": 3,
+      "why": "That drops one of the requirements. Alerts for many of the links would never fire."
+     }
+    ]
+   },
+   "answer": {
+    "text": "Look for the requirements that rule something out. The rate needs several cores, and the alerts need every router’s values in one process. In standard Python, threads take turns to run Python code, so one process can’t spread this work over 8 cores. That rules Python out. Rust and C++ could do the job, but the team couldn’t maintain them. That leaves Go. In a simple test on a laptop, with no network involved, Python decoded about 770,000 updates a second with one thread or four. Go went from 2.4 million on one core to 6 million on four. Measure it again on your own server. If the rate was much lower, or if no alert needed more than one router, Python could do this job too.",
+    "image": {
+     "src": "images/streaming-telemetry-answer.svg",
+     "alt": "Inside one Go process, a goroutine for each router decodes its stream and updates the shared latest values. Alert rules read those values, and a buffer with a fixed limit sends the data to Kafka",
+     "caption": "Reference design: one process, every core, and a limit on the buffer."
+    }
+   },
+   "coaching": "“Real time” doesn’t choose a language. Ask for numbers: how many updates a second, how quickly, and what has to be compared with what.",
+   "followUps": [
+    {
+     "title": "Which subscriptions would you change?",
+     "situation": "A colleague has drafted the list of gNMI subscriptions. Dashboards need interface counters every 10 seconds. Alerts need to know as soon as a port or a BGP session goes down.",
+     "question": "Select every line that you’d change.",
+     "payload": [
+      {
+       "code": "/interfaces/interface/state/oper-status       ON_CHANGE",
+       "ok": "The router sends it as soon as the port changes."
+      },
+      {
+       "code": "/interfaces/interface/state/counters          SAMPLE  10000000000",
+       "ok": "gNMI intervals are in nanoseconds, so this is 10 seconds."
+      },
+      {
+       "code": "/interfaces/interface/state/counters          SAMPLE  10",
+       "issue": "That’s 10 nanoseconds, not 10 seconds. The router should refuse it if it can’t go that fast."
+      },
+      {
+       "code": "/interfaces/interface/state/counters          ON_CHANGE",
+       "issue": "On a busy port, counters change all the time. A router may refuse this, or send far more than you need. Sample them."
+      },
+      {
+       "code": "/network-instances/.../neighbor/state/session-state  SAMPLE  60000000000",
+       "issue": "One sample a minute is too slow for an alert, and it misses a session that drops and comes back in between. Use ON_CHANGE."
+      },
+      {
+       "code": "/components/component/state/temperature       SAMPLE  30000000000",
+       "ok": "Temperature changes slowly, so every 30 seconds is enough."
+      },
+      {
+       "code": "/                                             SAMPLE  10000000000",
+       "issue": "This asks for everything the router knows, every 10 seconds. Subscribe only to what you use."
+      }
+     ],
+     "answer": {
+      "text": "Use SAMPLE for values that change all the time, such as counters and temperature. Use ON_CHANGE for events, such as a port or a BGP session going down. Check the unit, because gNMI intervals are in nanoseconds. Not every router supports ON_CHANGE on every path, so try each subscription on every platform and software release that you run. What you ask for decides how much the collector has to handle, so cut the list before you tune the code."
+     }
+    },
+    {
+     "title": "Kafka stops for two minutes",
+     "situation": "The collector sends everything to Kafka. One evening, Kafka stops accepting data for two minutes. Updates keep arriving at 2 million a second, and each takes about 100 bytes. The server has 16 GB of memory.",
+     "codeTitle": "If you keep everything",
+     "code": [
+      "2,000,000 updates x 100 bytes  = 200 MB a second",
+      "200 MB x 120 seconds           =  24 GB"
+     ],
+     "question": "What should the collector do with the updates?",
+     "options": [
+      {
+       "text": "Set a limit. Keep the newest value of each counter, keep every up or down event, and count what was replaced.",
+       "points": 6,
+       "why": "Best. Memory stays under control, events aren’t lost, and you know what’s missing."
+      },
+      {
+       "text": "Set a limit, throw away new updates when it’s full, and count how many were lost.",
+       "points": 3,
+       "why": "The collector survives, and you know about the loss. But you keep old values and lose new ones, including events."
+      },
+      {
+       "text": "Stop reading from the routers until Kafka is back.",
+       "points": 2,
+       "why": "Protects the memory, but alerts stop as well, and they don’t need Kafka. The load moves back to the routers."
+      },
+      {
+       "text": "Keep everything in memory, so that nothing is lost.",
+       "points": 0,
+       "why": "Memory runs out in well under two minutes. Then the collector stops, and everything is lost."
+      }
+     ],
+     "reasonQuestion": "Why?",
+     "reasons": [
+      {
+       "text": "Every buffer needs a limit, and you have to decide in advance what can be dropped. An old counter value can. An event can’t.",
+       "points": 4,
+       "why": "Right. The next counter value replaces the last one, but nothing replaces a missed event."
+      },
+      {
+       "text": "Telemetry is only for graphs, so it doesn’t matter what gets lost.",
+       "points": 0,
+       "why": "The alerts depend on it too."
+      },
+      {
+       "text": "Go frees memory by itself, so the buffer will stay small.",
+       "points": 0,
+       "why": "It only frees what’s no longer used. Everything in the queue is still waiting to be sent."
+      },
+      {
+       "text": "A bigger server would remove the problem.",
+       "points": 1,
+       "why": "It would give you longer. A longer outage would still fill it."
+      }
+     ],
+     "answer": {
+      "text": "Decide this before it happens. Give counters one slot each, so that a new value replaces the old one while Kafka is away. Counters are running totals, so you lose detail in the graph but not the total. Put events in a queue of their own, with a limit large enough for a bad day and an alarm if it fills. Keep the alert rules separate from the Kafka sender, so that one can stop without the other. Publish the number of replaced updates as a metric. The same thing can happen on the router: if the collector is too slow, gNMI lets the router skip old values and say how many in the “duplicates” field."
+     }
+    },
+    {
+     "title": "It passed every test, then crashed",
+     "situation": "The collector passes its tests, which use one simulated router. With real routers, it stops after a few minutes.",
+     "codeTitle": "The code, and the error",
+     "code": [
+      "var latest = map[string]uint64{}",
+      "",
+      "// One of these runs for every router",
+      "func read(path string, updates \u003c-chan uint64) {",
+      "    for value := range updates {",
+      "        latest[path] = value",
+      "    }",
+      "}",
+      "",
+      "fatal error: concurrent map writes"
+     ],
+     "question": "How do you fix it?",
+     "options": [
+      {
+       "text": "Protect the map with a lock, and run the tests with several routers and Go’s race detector.",
+       "points": 6,
+       "why": "Best. It fixes the cause, and the tests can now find the next one."
+      },
+      {
+       "text": "Protect the map with a lock, and leave the tests as they are.",
+       "points": 4,
+       "why": "Fixes this crash. But the tests couldn’t find it, and they won’t find the next one either."
+      },
+      {
+       "text": "Add a recover() to each goroutine, so that it carries on after the error.",
+       "points": 0,
+       "why": "Go doesn’t let you recover from this error. Even if it did, the map could already be damaged."
+      },
+      {
+       "text": "Limit the program to one CPU core, so that two goroutines never run at once.",
+       "points": 1,
+       "why": "It gives up the reason for choosing Go, and it isn’t a safe fix. Goroutines can still interrupt each other."
+      }
+     ],
+     "reasonQuestion": "What caused it?",
+     "reasons": [
+      {
+       "text": "Several goroutines wrote to the same map at the same time, and Go’s maps aren’t safe for that.",
+       "points": 4,
+       "why": "Right. Go makes it easy to run things at once, but sharing data safely is still your job."
+      },
+      {
+       "text": "The map grew too large for the memory.",
+       "points": 0,
+       "why": "That would be an out-of-memory error. This one says “concurrent map writes”."
+      },
+      {
+       "text": "Two routers sent the same value.",
+       "points": 0,
+       "why": "The values don’t matter. Writing at the same time does."
+      },
+      {
+       "text": "Go’s type checks should have found it, so it must be a bug in Go.",
+       "points": 1,
+       "why": "The types are all correct. The compiler doesn’t check who else is using the map."
+      }
+     ],
+     "answer": {
+      "text": "Each language has its own traps. Python lets a variable change type, and Go lets two goroutines change the same data. Put the map and its lock together in one type, so that nobody can use one without the other. At 2 million updates a second, a single lock can become a queue, so split the map into parts, each with its own lock. Then run “go test -race” in the pipeline, with at least two routers in the test. We tried it: with one router, the race detector found nothing. With two, the normal test still passed, and the race detector reported the problem.",
+      "codeTitle": "The map and its lock together",
+      "code": [
+       "type State struct {",
+       "    mu     sync.Mutex",
+       "    latest map[string]uint64",
+       "}",
+       "",
+       "func (s *State) Set(path string, value uint64) {",
+       "    s.mu.Lock()",
+       "    defer s.mu.Unlock()",
+       "    s.latest[path] = value",
+       "}"
+      ]
+     }
+    },
+    {
+     "title": "The graph is perfectly flat",
+     "situation": "A dashboard has shown exactly 4.2 Gbit/s on a busy link for 20 minutes. There are no alerts, and the collector says that its connection to the router is up. The dashboard repeats the last value it has until a new one arrives.",
+     "question": "What do you add to the collector?",
+     "options": [
+      {
+       "text": "Record when each path last sent an update. Mark it as stale after three missed samples, and raise an alert.",
+       "points": 6,
+       "why": "Best. It looks at the data itself, so it doesn’t matter why the data stopped."
+      },
+      {
+       "text": "Send regular keepalives on each connection, and reconnect when there’s no reply.",
+       "points": 3,
+       "why": "Worth having, because it finds dead connections. But the router can answer while its telemetry process has stopped."
+      },
+      {
+       "text": "Reconnect to every router once an hour, so that a stuck stream can’t last for long.",
+       "points": 1,
+       "why": "You could still be wrong for an hour, and 3,000 routers would reconnect again and again."
+      },
+      {
+       "text": "Nothing. The connection is up, so the traffic must be steady.",
+       "points": 0,
+       "why": "Real traffic on a busy link is never the same for 20 minutes."
+      }
+     ],
+     "reasonQuestion": "Why?",
+     "reasons": [
+      {
+       "text": "“No change” and “no data” look the same, unless you record when you last heard something.",
+       "points": 4,
+       "why": "Right. An old value is worse than a gap, because people believe it."
+      },
+      {
+       "text": "If the connection is up, the data must be arriving.",
+       "points": 0,
+       "why": "They’re separate things. One stream can stop while the connection stays up."
+      },
+      {
+       "text": "The dashboard is wrong, so the collector doesn’t need to change.",
+       "points": 1,
+       "why": "The dashboard should show a gap. But it needs the collector to say that the data is old."
+      },
+      {
+       "text": "gNMI always closes the stream when a router has a problem.",
+       "points": 0,
+       "why": "It closes when the router or the network closes it. A stuck process may do neither."
+      }
+     ],
+     "answer": {
+      "text": "Keep two times for each path: the router’s own timestamp and the time the update arrived. If nothing arrives for three sample intervals, show a gap and raise an alert. For ON_CHANGE paths, silence is normal, so ask the router for a heartbeat. It then repeats the value at a set interval, even if nothing has changed. Not every router supports this, so check yours. When you reconnect, wait a short, random time first. Otherwise, restarting the collector makes 3,000 routers connect in the same second."
+     }
+    }
+   ]
+  },
+  {
+   "id": "routing-table-analysis",
+   "track": "Automation design",
+   "topic": "Choosing from requirements",
+   "level": "Intermediate",
+   "title": "Analyse the Internet routing table",
+   "situation": "The peering team wants to understand the Internet routing table, which has about 1.1 million IPv4 routes. Which networks announce the most? How many routes are only a /24? Which networks get most of our traffic? Each answer leads to another question, so they want to change the analysis as they go. The routes have to be combined with CSV files of network names, RPKI results and traffic, and shown as tables and charts. The work is done in the company’s notebook server, which only runs Python. It has pandas, and nothing else can be added. The data is updated once a day, and an answer within a minute is fast enough. The analysts know Python, but not Go or Rust.",
+   "images": [
+    {
+     "src": "images/routing-table-analysis.svg",
+     "alt": "A routing table of 1.1 million routes and three CSV files, with network names, RPKI results and traffic, go into a Python notebook server. The analysts need tables and charts, and keep asking new questions",
+     "caption": "Four sets of data, and a new question every few minutes."
+    }
+   ],
+   "facts": [
+    {
+     "value": "1.1 million",
+     "label": "IPv4 routes"
+    },
+    {
+     "value": "3 CSV files",
+     "label": "names, RPKI and traffic"
+    },
+    {
+     "value": "New questions",
+     "label": "every few minutes"
+    },
+    {
+     "value": "Python only",
+     "label": "on the notebook server"
+    },
+    {
+     "value": "pandas",
+     "label": "already installed"
+    },
+    {
+     "value": "1 minute",
+     "label": "is fast enough"
+    },
+    {
+     "value": "Once a day",
+     "label": "the data is updated"
+    },
+    {
+     "value": "Python",
+     "label": "is what the analysts know"
+    }
+   ],
+   "question": "What do you use for the analysis?",
+   "options": [
+    {
+     "text": "Python with pandas. Load the routes and the CSV files as tables, then join, group and chart them in a notebook.",
+     "points": 40,
+     "why": "The only option that meets every requirement. Each new question is a line or two, and the analysts can write it themselves."
+    },
+    {
+     "text": "Python without pandas. Load the routes into lists and dictionaries, and write a loop for each question.",
+     "points": 16,
+     "why": "It would run, but you’d be writing joins, grouping and tables yourself. Every new question becomes a small program."
+    },
+    {
+     "text": "Go. Write a program that reads the routes and the CSV files, and prints a report for each question.",
+     "points": 8,
+     "why": "Ruled out. The server only runs Python, and the analysts can’t change a Go program."
+    },
+    {
+     "text": "Rust with Polars. Write a program that loads everything as tables, and prints a report for each question.",
+     "points": 4,
+     "why": "Ruled out for the same reasons. Polars is a good table library, but Rust doesn’t run on this server, and the analysts don’t know it."
+    }
+   ],
+   "factors": [
+    {
+     "text": "The notebook server only runs Python, and nothing can be added to it",
+     "weight": "critical"
+    },
+    {
+     "text": "The questions keep changing, so the analysts need to write and change the analysis themselves",
+     "weight": "critical"
+    },
+    {
+     "text": "The work is joining, grouping and charting tables, which is what pandas is made for",
+     "weight": "supporting"
+    },
+    {
+     "text": "The whole table fits easily in memory on one server",
+     "weight": "supporting"
+    },
+    {
+     "text": "It runs once a day, so a few seconds more or less don’t matter",
+     "weight": "supporting"
+    },
+    {
+     "text": "A million routes is too much data for Python",
+     "weight": "trap"
+    },
+    {
+     "text": "The telemetry collector is written in Go, so this should be too",
+     "weight": "trap"
+    }
+   ],
+   "pushback": {
+    "challenge": "Our Go collector handles 2 million updates a second. A table of 1.1 million routes would be nothing for it. Why use a slower language here?",
+    "replies": [
+     {
+      "text": "Python is the standard choice for working with data. Most data teams use it, and there are plenty of examples to copy.",
+      "points": 7,
+      "why": "True, but it doesn’t come from the requirements. “Most teams use it” was an argument for Go last time."
+     },
+     {
+      "text": "Speed was the problem there. Here, pandas groups the whole table in well under a second, and the slow part is thinking of the next question. The server only runs Python, and the analysts can change the code themselves.",
+      "points": 25,
+      "why": "Strong: shows that the limit has moved from the computer to the person, and names the requirement that decides it."
+     },
+     {
+      "text": "Fair point. We’ll write the analysis in Go for speed, and send the analysts a report every morning.",
+      "points": 3,
+      "why": "A fixed report can’t answer the next question. They’d have to ask a developer each time."
+     }
+    ]
+   },
+   "answer": {
+    "text": "The server only runs Python, so Go and Rust are out before speed is even discussed. Between plain Python and pandas, look at the work: joining four sets of data, grouping, counting and drawing charts. pandas does each of those in a line or two, and the analysts can change them as they go. Size isn’t a problem. We loaded a public copy of the table, with 1.27 million rows, in under a second on a laptop, and it took about 60 MB of memory. Counting the routes for every network took about 0.03 seconds. The telemetry collector was the opposite case: one job that never changes, running all day at a very high rate.",
+    "image": {
+     "src": "images/routing-table-analysis-answer.svg",
+     "alt": "The routes are cleaned once, with the right types and filters. They’re then joined to the names, RPKI results and traffic, with a check on how many rows matched, and used for tables and charts",
+     "caption": "Reference design: clean once, check every join, then ask as many questions as you like."
+    }
+   },
+   "coaching": "Ask what’s slow: the computer or the person? If the program runs all day, save computer time. If somebody is exploring data, save their time.",
+   "followUps": [
+    {
+     "title": "How big is the Internet routing table?",
+     "situation": "You load a public file that combines the routes seen by several hundred routers around the world. Each row has a network number (ASN), a prefix, and how many of those routers see it. The file has 1,273,671 rows, and a colleague writes “The Internet has 1.27 million routes” on a slide.",
+     "codeTitle": "A few rows from the file",
+     "code": [
+      "origin      prefix            seen by",
+      "1299        0.0.0.0/0               6",
+      "3356        8.0.0.0/9             330",
+      "3356        8.0.0.0/12            329",
+      "{40179}     8.41.202.0/24         316"
+     ],
+     "question": "Select every statement that’s true.",
+     "statements": [
+      {
+       "text": "Some prefixes are in the file more than once, with a different network each time.",
+       "correct": true,
+       "why": "More than one network can announce the same prefix. In this file, about 18,000 prefixes have more than one."
+      },
+      {
+       "text": "A route seen by only a few routers may be a mistake, or may never have been meant for everybody.",
+       "correct": true,
+       "why": "Leaks and internal routes show up like this. Choose a minimum number of routers, and say what it is."
+      },
+      {
+       "text": "0.0.0.0/0 should be left out of the count.",
+       "correct": true,
+       "why": "It’s a default route. It means “everything else”, not a network on the Internet."
+      },
+      {
+       "text": "The ASN column can be read as a number without any problems.",
+       "correct": false,
+       "why": "A few rows have values such as {40179}, which isn’t a plain number. Read it as text, and decide what to do with those."
+      },
+      {
+       "text": "8.0.0.0/12 is a duplicate of 8.0.0.0/9, so one of them should be removed.",
+       "correct": false,
+       "why": "They’re different routes. The /12 is a smaller part of the /9, and routers prefer it for those addresses."
+      },
+      {
+       "text": "Every router on the Internet has the same routing table.",
+       "correct": false,
+       "why": "Each network chooses what it accepts and what it passes on, so every table is slightly different."
+      }
+     ],
+     "answer": {
+      "text": "Say what you counted. We kept routes seen by at least 100 routers, from /8 to /24, and counted each prefix once. That left about 1,085,000, which is 15% less than the number of rows. Another limit gives a slightly different answer, so put the limit and the date next to the number. Nearly two thirds of those routes are a /24, the smallest size that most networks accept. Data can be loaded without a single error and still not mean what you think."
+     }
+    },
+    {
+     "title": "The analysis takes three minutes",
+     "situation": "An analyst wants the number of routes for each of the 79,000 networks in the table. The notebook takes about three minutes, and a colleague says that the table is too big for Python.",
+     "codeTitle": "The slow version",
+     "code": [
+      "counts = {}",
+      "for asn in routes[\"origin\"].unique():",
+      "    rows = routes[routes[\"origin\"] == asn]",
+      "    counts[asn] = len(rows)"
+     ],
+     "question": "What do you do?",
+     "options": [
+      {
+       "text": "Let pandas group the table once: routes.groupby(\"origin\").size()",
+       "points": 6,
+       "why": "Best. It goes through the table once. For us, that took about 0.03 seconds."
+      },
+      {
+       "text": "Go through the rows once with a loop, and add to a counter for each network.",
+       "points": 3,
+       "why": "Much better than reading the table 79,000 times. But row by row is still slow in pandas: about nine seconds for us with iterrows()."
+      },
+      {
+       "text": "Rewrite the analysis in Go.",
+       "points": 1,
+       "why": "The same method would still read the whole table 79,000 times, and Go doesn’t run on this server."
+      },
+      {
+       "text": "Only analyse the first 100,000 routes.",
+       "points": 0,
+       "why": "The file is sorted by address, so you’d get one corner of the Internet and not a fair sample."
+      }
+     ],
+     "reasonQuestion": "Why is it slow?",
+     "reasons": [
+      {
+       "text": "It searches all 1.1 million rows again for each of the 79,000 networks.",
+       "points": 4,
+       "why": "Right. The method is the problem, not the size of the table."
+      },
+      {
+       "text": "Python is too slow for a million rows.",
+       "points": 0,
+       "why": "pandas does the same job in a fraction of a second on the same table."
+      },
+      {
+       "text": "The server doesn’t have enough memory.",
+       "points": 0,
+       "why": "The table takes less than 100 MB."
+      },
+      {
+       "text": "Loops are always slow in Python.",
+       "points": 1,
+       "why": "Loops over rows are slow in pandas. But here, the bigger problem is reading the whole table each time."
+      }
+     ],
+     "answer": {
+      "text": "If you’re writing a loop over a pandas table, stop and look for a method that works on the whole column. Use groupby for “for each network”, merge for “look this up in the other file”, and a filter for “only the ones that”. They run in compiled code, and they’re shorter to read. Check the method before you blame the language. It’s the same lesson as the tool that checked one device at a time."
+     }
+    },
+    {
+     "title": "The join finds nothing",
+     "situation": "To show names next to the ASNs, you join the routes to the file of network names. There’s no error, and the result has the right number of rows. But every name is empty.",
+     "codeTitle": "The join, and the two columns",
+     "code": [
+      "result = routes.merge(names, left_on=\"origin\",",
+      "                      right_on=\"asn\", how=\"left\")",
+      "",
+      "routes[\"origin\"]    names[\"asn\"]    names[\"name\"]",
+      "16509               AS16509         Amazon",
+      "9808                AS9808          China Mobile"
+     ],
+     "question": "What do you do?",
+     "options": [
+      {
+       "text": "Put both columns in the same format, join again, and check how many rows found a match.",
+       "points": 6,
+       "why": "Best. It fixes the cause, and the check will catch it next time."
+      },
+      {
+       "text": "Put both columns in the same format, and join again.",
+       "points": 4,
+       "why": "Fixes it today. But nothing will tell you if the format of the file changes next month."
+      },
+      {
+       "text": "Use how=\"inner\", so that rows with no name are left out.",
+       "points": 1,
+       "why": "You’d get an empty table. At least you’d notice, but it fixes nothing, and later it would hide routes that have no name."
+      },
+      {
+       "text": "Fill the empty names with “Unknown”, and carry on.",
+       "points": 0,
+       "why": "Every network would be called “Unknown”, and it would look as if you meant it."
+      }
+     ],
+     "reasonQuestion": "Why was there no error?",
+     "reasons": [
+      {
+       "text": "Both columns are text, so pandas can compare them. “16509” and “AS16509” just aren’t equal, and a left join keeps the rows anyway.",
+       "points": 4,
+       "why": "Right. The types match, but the values don’t mean the same thing to a computer."
+      },
+      {
+       "text": "pandas always joins on the closest match.",
+       "points": 0,
+       "why": "It only joins values that are exactly equal."
+      },
+      {
+       "text": "The names file doesn’t have those networks.",
+       "points": 0,
+       "why": "It does. They’re written with “AS” in front."
+      },
+      {
+       "text": "pandas never checks types in a join.",
+       "points": 1,
+       "why": "It does check. When we tried to join text to whole numbers, it stopped with an error. Here, both sides are text."
+      }
+     ],
+     "answer": {
+      "text": "A join that finds nothing looks like a success, so check it. Count how many rows matched, and stop if it’s lower than you expect. Add validate=\"many_to_one\" as well. If a network is in the names file twice, its routes would be counted twice, and this makes pandas stop instead. This is the VLAN problem again. “100” and 100 look the same to a person, and so do 16509 and AS16509. Choose one format for each field, and convert to it when you load the file.",
+      "codeTitle": "Same format, and a check",
+      "code": [
+       "names[\"asn\"] = names[\"asn\"].str.removeprefix(\"AS\")",
+       "result = routes.merge(names, left_on=\"origin\", right_on=\"asn\",",
+       "                      how=\"left\", validate=\"many_to_one\")",
+       "",
+       "matched = result[\"name\"].notna().mean()",
+       "if matched \u003c 0.95:",
+       "    raise ValueError(f\"only {matched:.0%} of routes have a name\")"
+      ]
+     }
+    },
+    {
+     "title": "98% of the Internet is in use?",
+     "situation": "For a report, an analyst adds up the number of addresses in every route. The total is 4.2 billion, or 98% of all the IPv4 addresses there are. That can’t be right, because large parts are reserved for private networks, multicast and other uses.",
+     "codeTitle": "The sum",
+     "code": [
+      "routes[\"addresses\"] = 2 ** (32 - routes[\"length\"])",
+      "routes[\"addresses\"].sum() / 2 ** 32",
+      "",
+      "0.98"
+     ],
+     "question": "What do you do?",
+     "options": [
+      {
+       "text": "Merge the overlapping routes first, so that each address is only counted once.",
+       "points": 6,
+       "why": "Best. With the same table, the answer was 73%."
+      },
+      {
+       "text": "Remove rows that have the same prefix, then add them up again.",
+       "points": 2,
+       "why": "Good to do, but it was already done here. 8.0.0.0/9 and 8.0.0.0/12 are different prefixes that cover some of the same addresses."
+      },
+      {
+       "text": "Only add up the /24 routes, because they’re the smallest.",
+       "points": 1,
+       "why": "They don’t overlap each other, but you’d miss every address that’s only in a larger route."
+      },
+      {
+       "text": "Report 98%, because that’s what the data says.",
+       "points": 0,
+       "why": "The sum is right, but it answers a different question."
+      }
+     ],
+     "reasonQuestion": "What went wrong?",
+     "reasons": [
+      {
+       "text": "Networks often announce a large route and smaller parts of it, so many addresses were counted more than once.",
+       "points": 4,
+       "why": "Right. It’s normal in BGP, and often done to steer traffic."
+      },
+      {
+       "text": "pandas made a rounding mistake.",
+       "points": 0,
+       "why": "The sum is correct. The question was wrong."
+      },
+      {
+       "text": "The file has routes that don’t exist.",
+       "points": 1,
+       "why": "Some may be mistakes, but rare routes had already been removed. Overlap explains the difference."
+      },
+      {
+       "text": "Reserved addresses are being announced on the Internet.",
+       "points": 0,
+       "why": "Not to this extent. A quarter of the total came from counting addresses twice."
+      }
+     ],
+     "answer": {
+      "text": "pandas sees rows, and doesn’t know that one prefix can be inside another. That part is network knowledge, and it’s your job. Python’s built-in ipaddress module can merge overlapping networks, and it took about five seconds for the whole table. Do the same for each network before you compare their sizes. One network in this table looked more than four times larger than it was. And always compare a total with something that you already know. Nobody found this by reading the code. Somebody knew that 98% was impossible.",
+      "codeTitle": "Count each address once",
+      "code": [
+       "from ipaddress import collapse_addresses, ip_network",
+       "",
+       "networks = (ip_network(p) for p in routes[\"prefix\"])",
+       "merged = collapse_addresses(networks)",
+       "sum(n.num_addresses for n in merged) / 2 ** 32",
+       "",
+       "0.73"
+      ]
+     }
+    }
+   ]
   }
  ],
  "quickCalls": []

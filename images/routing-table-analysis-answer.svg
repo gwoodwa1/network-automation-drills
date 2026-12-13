@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" width="760" height="230" font-family="Helvetica Neue,Helvetica,Arial,sans-serif"><defs><marker id="m141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="s141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="mc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="sc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="m1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="s1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="ma8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker><marker id="sa8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker></defs><rect width="760" height="230" fill="#fff"/><rect x="10" y="60" width="150" height="95" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="85.0" y="95.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Load and clean</text>
+<text x="85.0" y="112.0" font-size="13" fill="#5d5850" text-anchor="middle">right types,</text>
+<text x="85.0" y="129.0" font-size="13" fill="#5d5850" text-anchor="middle">filter odd routes</text>
+<rect x="210" y="60" width="150" height="95" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="285.0" y="103.5" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Join</text>
+<text x="285.0" y="120.5" font-size="13" fill="#5d5850" text-anchor="middle">names, RPKI, traffic</text>
+<rect x="410" y="60" width="150" height="95" rx="7" fill="#fff" stroke="#1f6b3a" stroke-width="1.6"/>
+<text x="485.0" y="95.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Check</text>
+<text x="485.0" y="112.0" font-size="13" fill="#1f6b3a" text-anchor="middle">how many rows</text>
+<text x="485.0" y="129.0" font-size="13" fill="#1f6b3a" text-anchor="middle">found a match?</text>
+<rect x="610" y="60" width="140" height="95" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="680.0" y="95.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Explore</text>
+<text x="680.0" y="112.0" font-size="13" fill="#5d5850" text-anchor="middle">group, chart,</text>
+<text x="680.0" y="129.0" font-size="13" fill="#5d5850" text-anchor="middle">ask again</text>
+<line x1="160" y1="107.5" x2="207" y2="107.5" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="360" y1="107.5" x2="407" y2="107.5" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="560" y1="107.5" x2="607" y2="107.5" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<text x="380" y="205" font-size="13" fill="#5d5850" text-anchor="middle">Clean once, then ask as many questions as you like</text></svg>

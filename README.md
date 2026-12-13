@@ -18,6 +18,8 @@ Each drill gives you a realistic situation. You choose a design, say why, answer
 | **Upgrade the software on 1,200 routers** | Redundancy groups, copying images without flooding the management network, checking image hashes with NETCONF, gNOI or CLI, approving a wave, when a router is really ready, recovering from a controller restart, choosing a tool |
 | **Pick a language for a locked-down network** | Choosing between Go, Rust, Python and C++ from a list of requirements, self-contained builds, security approval, what to do when the requirements change |
 | **Pick a language when security has to read the code** | The same tool under different rules, approved packages for two CPU types, checking many devices at once, reviewing a check written by AI, a variable that changes type |
+| **Build a real-time telemetry collector** | Choosing a language for gNMI at 2 million updates a second, subscriptions, full buffers, shared data in Go, streams that go quiet |
+| **Analyse the Internet routing table** | Choosing pandas for changing questions, counting routes properly, slow loops, joins that find nothing, overlapping prefixes |
 
 In the second scenario, your choice decides what happens next and which follow-up questions you get.
 
