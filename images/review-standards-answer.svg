@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" width="760" height="340" font-family="Helvetica Neue,Helvetica,Arial,sans-serif"><defs><marker id="m141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="s141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="mc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="sc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="m1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="s1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="ma8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker><marker id="sa8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker></defs><rect width="760" height="340" fill="#fff"/><rect x="15" y="15" width="730" height="62" rx="7" fill="#141210" stroke="#141210" stroke-width="1.6"/>
 <text x="380.0" y="42.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">Step 1. Agree the standard as a team</text>
-<text x="380.0" y="59.0" font-size="13" fill="#d6d0c7" text-anchor="middle">small functions that do one thing, data models, no hidden errors, tests for what can go wrong</text>
+<text x="380.0" y="59.0" font-size="13" fill="#d6d0c7" text-anchor="middle">small functions that do one thing, data models, no hidden errors, tests for changed logic</text>
 <text x="380" y="105" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Step 2. Review in order of harm</text>
 <rect x="15" y="120" width="235" height="180" rx="7" fill="#fff" stroke="#c8371e" stroke-width="1.6"/>
 <text x="132.5" y="172.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Block the merge</text>
@@ -8,7 +8,7 @@
 <text x="132.5" y="206.0" font-size="13" fill="#c8371e" text-anchor="middle">hidden errors</text>
 <text x="132.5" y="223.0" font-size="13" fill="#c8371e" text-anchor="middle">no record of changes</text>
 <text x="132.5" y="240.0" font-size="13" fill="#c8371e" text-anchor="middle">passwords in the code</text>
-<text x="132.5" y="257.0" font-size="13" fill="#c8371e" text-anchor="middle">risks with no tests</text>
+<text x="132.5" y="257.0" font-size="13" fill="#c8371e" text-anchor="middle">changed logic, no tests</text>
 <rect x="262" y="120" width="235" height="180" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
 <text x="379.5" y="180.5" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Then discuss</text>
 <text x="379.5" y="197.5" font-size="13" fill="#5d5850" text-anchor="middle">one job for each part</text>

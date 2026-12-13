@@ -19,7 +19,7 @@
 <line x1="555" y1="87.5" x2="582" y2="87.5" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
 <rect x="580" y="205" width="170" height="85" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
 <text x="665.0" y="235.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">5. Check</text>
-<text x="665.0" y="252.0" font-size="13" fill="#5d5850" text-anchor="middle">can you log in?</text>
+<text x="665.0" y="252.0" font-size="13" fill="#5d5850" text-anchor="middle">can a new session log in?</text>
 <text x="665.0" y="269.0" font-size="13" fill="#5d5850" text-anchor="middle">is service healthy?</text>
 <line x1="665.0" y1="130" x2="665.0" y2="202" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
 <rect x="200" y="180" width="290" height="60" rx="7" fill="#fff" stroke="#1f6b3a" stroke-width="1.6"/>

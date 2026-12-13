@@ -2385,14 +2385,14 @@
       "question": "What do you do?",
       "options": [
         {
-          "text": "Agree a short standard as a team first, including small functions that do one thing. Then review for harm before design, and leave style to tools.",
+          "text": "Agree a short standard as a team: small functions, and tests for all new or changed production logic. Review for harm first, and leave style to tools.",
           "points": 40,
-          "why": "Best. Everybody knows what good code looks like before they write it, and reviews can look for what causes incidents."
+          "why": "Best. Everybody knows what’s expected before they write the code. Tests are required, design stays flexible, and reviews look for what causes incidents."
         },
         {
           "text": "Write one checklist for everything yourself: data models, SOLID, classes, logging, tests and style. Every item must pass before a merge.",
           "points": 14,
-          "why": "The right items are in there, but nobody agreed to them, and nothing says which matter most. Small scripts get the same treatment as large apps, and reviews get slower."
+          "why": "Requiring tests is right. But it makes classes and SOLID just as compulsory, nobody agreed to it, and nothing says what matters most. Reviews get slower."
         },
         {
           "text": "Make the pipeline require 90% test coverage, and let reviewers approve anything that passes.",
@@ -2419,8 +2419,8 @@
           "weight": "supporting"
         },
         {
-          "text": "Tests matter most for what can go wrong, such as a lost connection or a bad reply",
-          "weight": "supporting"
+          "text": "New or changed production logic needs tests, above all for what can go wrong, such as a bad reply",
+          "weight": "critical"
         },
         {
           "text": "Small functions that do one thing are easier to read, test, reuse and change by somebody else",
@@ -2460,10 +2460,10 @@
         ]
       },
       "answer": {
-        "text": "Step 1 is to agree the standard as a team, before anybody reviews against it. Keep it to a page: small functions that do one thing, a data model for data from outside, errors that are never hidden, and tests for what can go wrong. Small functions matter most as the codebase grows, because eight people can then work on it without getting in each other’s way. Step 2 is to review in order of harm. First, what blocks a merge: data that’s used without being checked, errors that are hidden, no record of what was changed, passwords in the code, and risky paths with no tests. Second, what to discuss: whether each part has one job, whether the size of the design fits the task, and whether the next person can read it. SOLID belongs here, as a set of ideas and not as a rule. Third, what to leave to tools: layout, names, imports and type hints. Run a formatter, a linter and a type checker in the pipeline, so that nobody has to write those comments. Look at the order again after each incident. If the problems change, the list should too.",
+        "text": "Step 1 is to agree the standard as a team, before anybody reviews against it. Keep it to a page: small functions that do one thing, a data model for data from outside, errors that are never hidden, and tests for all new or changed production logic. Small functions matter most as the codebase grows, because eight people can then work on it without getting in each other’s way. Step 2 is to review in order of harm. First, what blocks a merge: data that’s used without being checked, errors that are hidden, no record of what was changed, passwords in the code, and new or changed production logic with no tests. The tests should be aimed at what can go wrong. How many there are matters less. Second, what to discuss: whether each part has one job, whether the size of the design fits the task, and whether the next person can read it. SOLID belongs here, as a set of ideas and not as a rule. Third, what to leave to tools: layout, names, imports and type hints. Run a formatter, a linter and a type checker in the pipeline, so that nobody has to write those comments. Look at the order again after each incident. If the problems change, the list should too.",
         "image": {
           "src": "images/review-standards-answer.svg",
-          "alt": "Step 1: agree the standard as a team, with small functions that do one thing. Step 2: review in order of harm. Block the merge: unchecked data, hidden errors, no logs, untested risks. Discuss: one job for each part, the right size, easy to read. Leave to tools: layout, names, imports and type hints",
+          "alt": "Step 1: agree the standard as a team, with small functions that do one thing and tests for changed logic. Step 2: review in order of harm. Block the merge: unchecked data, hidden errors, no record of changes, passwords in the code, changed logic with no tests. Discuss: one job for each part, the right size, easy to read. Leave to tools: layout, names, imports and type hints",
           "caption": "Reference design: agree first, then review in order of harm."
         }
       },
@@ -2475,14 +2475,14 @@
           "question": "What do you do first?",
           "options": [
             {
-              "text": "Write a one-page draft together, using examples from your own code. Try it for a month, and keep it in the repository, where anybody can suggest a change.",
+              "text": "Write a one-page draft together, using your own code as examples. Require tests for changed production logic from day one, and try out the style and structure rules for a month.",
               "points": 6,
-              "why": "Best. People follow rules that they helped to write, and the examples show what the words mean."
+              "why": "Best. People follow rules that they helped to write. The trial is for matters of taste, and the safety rules apply at once."
             },
             {
               "text": "Choose the most experienced engineer to write it, and ask the others to follow it.",
               "points": 3,
-              "why": "Quick, and it may be a good document. But the others had no say, and the old arguments will come back in reviews."
+              "why": "Quick, and it may be a good document, with the right rules on tests. But the others had no say, and the old arguments will come back in reviews."
             },
             {
               "text": "Copy a large company’s style guide, and make it the rule from Monday.",
@@ -2519,7 +2519,7 @@
             }
           ],
           "answer": {
-            "text": "Start with the rules that help people work in the same codebase. The most useful one is small functions that do one thing. Each has a clear name, type hints for what goes in and out, and a test. Then two people can change two functions on the same day, and a new engineer can add one without understanding the whole program. If you need “and” to describe what a function does, it’s probably two functions. Let tools apply whatever they can, such as layout and imports. Don’t rewrite all the old code at once. Bring each part up to the standard when you next change it.",
+            "text": "Start with the rules that help people work in the same codebase. The most useful one is small functions that do one thing. Each has a clear name, type hints for what goes in and out, and a test. Then two people can change two functions on the same day, and a new engineer can add one without understanding the whole program. If you need “and” to describe what a function does, it’s probably two functions. Be clear about what’s on trial. Tests for new or changed production logic, checked data and visible errors apply from the first day. Use the month to settle style, structure and how to bring old code up to the standard. A good start is to add tests to the part that you’re changing, and not to rewrite everything at once. Keep the page in the repository, where anybody can suggest a change, and let tools apply layout and imports.",
             "codeTitle": "Small functions that do one thing",
             "code": [
               "def read_ports(switch: Switch) -> list[Port]: ...",
@@ -2556,6 +2556,11 @@
               "why": "It’s the code you need on the worst night, and the hardest to try out by hand."
             },
             {
+              "text": "A short script that only runs once can skip tests, even if it changes switches.",
+              "correct": false,
+              "why": "One run is enough to change the wrong switches. Test how it picks them and what it sends."
+            },
+            {
               "text": "Using functions where a class was possible should block the merge.",
               "correct": false,
               "why": "Functions are often the simpler choice in Python. Ask for a class only when it solves a problem."
@@ -2563,7 +2568,7 @@
             {
               "text": "A fall in test coverage from 84% to 83% should always block the merge.",
               "correct": false,
-              "why": "Look at what isn’t tested. One percent could be a help message, or it could be the rollback."
+              "why": "Look at what isn’t tested. If it’s new or changed production logic, block it. If it’s a help message, don’t."
             },
             {
               "text": "A function name that could be clearer should block the merge.",
@@ -2581,9 +2586,9 @@
           "question": "What do you ask for?",
           "options": [
             {
-              "text": "Make the first a short script with checks, a dry run and a log. Turn the second into a small app with modules, tests and releases.",
+              "text": "Make the first a short script with a dry run, a log, and tests for which switches it picks and what it sends. Make the second a small app with modules, tests and releases.",
               "points": 6,
-              "why": "Best. Each one gets the amount of structure that its job needs."
+              "why": "Best. Each one gets the structure that its job needs, and both are tested, because both change the network."
             },
             {
               "text": "Make both into apps with the same structure, so that the team only has one way of working.",
@@ -2593,7 +2598,7 @@
             {
               "text": "Make both into short scripts, because simple code is easier to read.",
               "points": 1,
-              "why": "Right for the first. But 900 lines that five teams depend on won’t fit in a short script."
+              "why": "The right size for the first, if it’s tested. But 900 lines that five teams depend on won’t fit in a short script."
             },
             {
               "text": "Approve both, because they work.",
@@ -2625,7 +2630,7 @@
             }
           ],
           "answer": {
-            "text": "Too much structure and too little are both problems. These are signs that a script has become an app: other teams use it, it runs without anybody watching, people copy and edit it, or it has to remember things between runs. These are signs of an app that should have been a script: more classes than tasks, settings that nobody changes, and layers that only pass a call along. Both still need the basics. Even a script that runs once should check its data, stop on errors, offer a dry run and log what it changed."
+            "text": "Too much structure and too little are both problems. These are signs that a script has become an app: other teams use it, it runs without anybody watching, people copy and edit it, or it has to remember things between runs. These are signs of an app that should have been a script: more classes than tasks, settings that nobody changes, and layers that only pass a call along. The size decides the structure, but not whether you test. Anything that changes the network needs tests, even if it only runs once. For the short script, a few are enough: does it pick the right 40 switches, does it leave the others alone, and is the config that it builds correct? It should also check its data, stop on errors, offer a dry run and log what it changed."
           }
         },
         {
@@ -3073,22 +3078,22 @@
           "question": "How do you make the change on each router?",
           "options": [
             {
-              "text": "Lock the candidate, edit it and validate it. Commit with a timer, check that you can still log in, then confirm and unlock.",
+              "text": "Lock the candidate, edit it and validate it. Commit with a timer. Confirm only if a new session can log in and run a command, and the service checks pass. Then unlock.",
               "points": 6,
-              "why": "Best. Nobody else can interfere, the change goes live in one step, and the router undoes it by itself if you lose access."
+              "why": "Best. Nobody else can interfere, and the router undoes the change by itself unless a new login and the services are proved to work."
             },
             {
-              "text": "Lock the candidate, edit it and validate it. Commit, check that you can still log in, and roll back if you can’t.",
+              "text": "Lock the candidate, edit it and validate it. Commit, then test a new login, a command and the services. Roll back if any of them fail, then unlock.",
               "points": 3,
               "why": "Nearly right. But if the filter locks you out, you can’t log in to send the rollback."
             },
             {
-              "text": "Edit the candidate and validate it. Commit with a timer, check that you can still log in, then confirm.",
+              "text": "Edit the candidate and validate it. Commit with a timer. Confirm only if a new session can log in and run a command, and the service checks pass.",
               "points": 3,
-              "why": "The timer protects your access. But without a lock, the other script’s unfinished edits could go live as part of your commit."
+              "why": "The timer and the checks protect your access. But without a lock, the other script’s unfinished edits could go live as part of your commit."
             },
             {
-              "text": "Send the lines over CLI, with a reload scheduled in ten minutes. Cancel the reload if you can still log in.",
+              "text": "Send the lines over CLI, with a reload scheduled in ten minutes. Cancel the reload only if a new session can log in and run a command, and the service checks pass.",
               "points": 2,
               "why": "A well-known safety net, and better than none. But the lines take effect one at a time, and the way back is a reboot that takes every customer down."
             },
@@ -3122,7 +3127,7 @@
             }
           ],
           "answer": {
-            "text": "Lock the candidate first. If the lock is refused, stop and find out who holds it, or whether somebody left edits behind. Put the whole change in the candidate, where it has no effect yet, and validate it. Then commit with a timer. Open a new session to test access, because the one you’re using may keep working, and run the service checks. If all is well, send a second commit to confirm, then unlock. If not, cancel it, or let the timer run out: the router goes back to the old config either way. Some CLIs, including Junos and IOS XR, offer a candidate and a confirmed commit too. NETCONF’s advantage is that these are standard operations with structured replies, so a tool can act on each result without reading screen output. They’re optional, so check what each router lists when you connect.",
+            "text": "Lock the candidate first. If the lock is refused, stop and find out who holds it, or whether somebody left edits behind. Put the whole change in the candidate, where it has no effect yet, and validate it. Then commit with a timer. Open a new session, log in the way that your engineers do, and run a command. The session you’re using may keep working even when new logins are refused, so it proves nothing. Then run the service checks. If everything passes, send a second commit to confirm, then unlock. If not, cancel it, or let the timer run out: the router goes back to the old config either way. Some CLIs, including Junos and IOS XR, offer a candidate and a confirmed commit too. NETCONF’s advantage is that these are standard operations with structured replies, so a tool can act on each result without reading screen output. They’re optional, so check what each router lists when you connect.",
             "image": {
               "src": "images/netconf-safe-change.svg",
               "alt": "Lock, edit the candidate, validate, then commit with a timer. A good check leads to confirming and unlocking. A bad check, or no answer in time, brings the old config back",
@@ -3134,7 +3139,7 @@
               "    m.edit_config(target=\"candidate\", config=change)",
               "    m.validate(source=\"candidate\")",
               "    m.commit(confirmed=True, timeout=\"300\")",
-              "    if service_is_healthy():      # uses a new session",
+              "    if new_login_works() and services_are_healthy():",
               "        m.commit()                # confirm: the change stays",
               "    else:",
               "        m.cancel_commit()         # undo it now"
@@ -3212,7 +3217,7 @@
         },
         {
           "title": "TACACS stops letting you in",
-          "situation": "On a canary router, the new management config breaks TACACS. Your check only tested that the router answered, so the timed commit has already been confirmed. Now TACACS refuses to authorize anybody who opens a new session. By luck, a session you opened earlier still works, so you can repair this router. There are still more than 2,400 to go.",
+          "situation": "On a canary router, the new management config breaks TACACS. The script only checked that the router answered. It skipped the test with a new login, so the timed commit has already been confirmed. Now TACACS refuses to authorize anybody who opens a new session. By luck, a session you opened earlier still works, so you can repair this router. There are still more than 2,400 to go.",
           "codeTitle": "What you see",
           "code": [
             "new session       login refused by TACACS",
