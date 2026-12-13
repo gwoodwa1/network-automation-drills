@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="Helvetica Neue,Helvetica,Arial,sans-serif"><defs><marker id="m141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="s141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="mc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="sc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="m1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="s1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="ma8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker><marker id="sa8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker></defs><rect width="760" height="300" fill="#fff"/><rect x="15" y="110" width="120" height="80" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="75.0" y="146.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Branch</text>
+<text x="75.0" y="163.0" font-size="13" fill="#5d5850" text-anchor="middle">short-lived</text>
+<rect x="180" y="110" width="130" height="80" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="245.0" y="154.5" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Merge request</text>
+<rect x="360" y="30" width="170" height="80" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="445.0" y="66.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Pipeline</text>
+<text x="445.0" y="83.0" font-size="13" fill="#5d5850" text-anchor="middle">every stage passed</text>
+<rect x="360" y="190" width="170" height="80" rx="7" fill="#fff" stroke="#1f6b3a" stroke-width="1.6"/>
+<text x="445.0" y="226.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Two reviewers</text>
+<text x="445.0" y="243.0" font-size="13" fill="#1f6b3a" text-anchor="middle">not the author</text>
+<rect x="575" y="110" width="70" height="80" rx="7" fill="#141210" stroke="#141210" stroke-width="1.6"/>
+<text x="610.0" y="145.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">Merge</text>
+<text x="610.0" y="164.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">bot</text>
+<rect x="680" y="110" width="70" height="80" rx="7" fill="#141210" stroke="#141210" stroke-width="1.6"/>
+<text x="715.0" y="154.5" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">Main</text>
+<line x1="135" y1="150.0" x2="177" y2="150.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="310" y1="150.0" x2="357" y2="70.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="310" y1="150.0" x2="357" y2="230.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="530" y1="70.0" x2="572" y2="150.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="530" y1="230.0" x2="572" y2="150.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="645" y1="150.0" x2="677" y2="150.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<path d="M75 110V14H715V107" fill="none" stroke="#c8371e" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#mc8371e)"/>
+<rect x="70" y="6" width="240" height="18" fill="#fff"/>
+<text x="190" y="19" font-size="13" fill="#c8371e" text-anchor="middle">direct push: blocked for everyone</text></svg>

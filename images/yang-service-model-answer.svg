@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="Helvetica Neue,Helvetica,Arial,sans-serif"><defs><marker id="m141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="s141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="mc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="sc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="m1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="s1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="ma8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker><marker id="sa8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker></defs><rect width="760" height="400" fill="#fff"/><rect x="15" y="20" width="200" height="84" rx="7" fill="#fff" stroke="#1f6b3a" stroke-width="1.6"/>
+<text x="115.0" y="49.5" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Service YANG</text>
+<text x="115.0" y="66.5" font-size="13" fill="#1f6b3a" text-anchor="middle">written by us, small,</text>
+<text x="115.0" y="83.5" font-size="13" fill="#1f6b3a" text-anchor="middle">with named overrides</text>
+<rect x="545" y="20" width="200" height="84" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="645.0" y="49.5" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Device YANG</text>
+<text x="645.0" y="66.5" font-size="13" fill="#5d5850" text-anchor="middle">OpenConfig or vendor,</text>
+<text x="645.0" y="83.5" font-size="13" fill="#5d5850" text-anchor="middle">pinned per OS release</text>
+<rect x="280" y="20" width="200" height="84" rx="7" fill="#141210" stroke="#141210" stroke-width="1.6"/>
+<text x="380.0" y="49.5" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">Prune list</text>
+<text x="380.0" y="66.5" font-size="13" fill="#d6d0c7" text-anchor="middle">deviations removing the</text>
+<text x="380.0" y="83.5" font-size="13" fill="#d6d0c7" text-anchor="middle">leaves we don’t use</text>
+<line x1="480" y1="62.0" x2="542" y2="62.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<rect x="15" y="160" width="200" height="84" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="115.0" y="198.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Service classes</text>
+<text x="115.0" y="215.0" font-size="13" fill="#5d5850" text-anchor="middle">types, ranges, patterns</text>
+<rect x="280" y="160" width="200" height="84" rx="7" fill="#141210" stroke="#141210" stroke-width="1.6"/>
+<text x="380.0" y="189.5" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">Mapping code</text>
+<text x="380.0" y="206.5" font-size="13" fill="#d6d0c7" text-anchor="middle">defaults, VNIs, RTs,</text>
+<text x="380.0" y="223.5" font-size="13" fill="#d6d0c7" text-anchor="middle">one mapping per vendor</text>
+<rect x="545" y="160" width="200" height="84" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="645.0" y="198.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Device classes</text>
+<text x="645.0" y="215.0" font-size="13" fill="#5d5850" text-anchor="middle">only the leaves we need</text>
+<rect x="15" y="300" width="200" height="84" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="115.0" y="338.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Tenant data</text>
+<text x="115.0" y="355.0" font-size="13" fill="#5d5850" text-anchor="middle">name, subnets, sites</text>
+<rect x="280" y="300" width="200" height="84" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="380.0" y="338.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Switches</text>
+<text x="380.0" y="355.0" font-size="13" fill="#5d5850" text-anchor="middle">via NETCONF or gNMI</text>
+<rect x="545" y="300" width="200" height="84" rx="7" fill="#141210" stroke="#141210" stroke-width="1.6"/>
+<text x="645.0" y="338.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">Full YANG check</text>
+<text x="645.0" y="355.0" font-size="13" fill="#d6d0c7" text-anchor="middle">rules the classes miss</text>
+<line x1="115.0" y1="104" x2="115.0" y2="157" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<rect x="83" y="121.5" width="64" height="18" fill="#fff"/>
+<text x="115.0" y="134.5" font-size="13" fill="#5d5850" text-anchor="middle">generate</text>
+<line x1="645.0" y1="104" x2="645.0" y2="157" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<rect x="613" y="121.5" width="64" height="18" fill="#fff"/>
+<text x="645.0" y="134.5" font-size="13" fill="#5d5850" text-anchor="middle">generate</text>
+<line x1="115.0" y1="300" x2="115.0" y2="247" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<rect x="83" y="264.5" width="64" height="18" fill="#fff"/>
+<text x="115.0" y="277.5" font-size="13" fill="#5d5850" text-anchor="middle">fills in</text>
+<line x1="215" y1="202.0" x2="277" y2="202.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="480" y1="202.0" x2="542" y2="202.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="645.0" y1="244" x2="645.0" y2="297" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="545" y1="342.0" x2="483" y2="342.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/></svg>

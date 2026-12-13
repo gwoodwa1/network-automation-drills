@@ -1,0 +1,528 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Change Window question file",
+  "type": "object",
+  "required": [
+    "scenarios",
+    "quickCalls"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/scenario"
+      }
+    },
+    "quickCalls": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/quickCall"
+      }
+    }
+  },
+  "definitions": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "image": {
+      "type": "object",
+      "required": [
+        "src",
+        "alt"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "src": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A path relative to the page (images/my-diagram.png), an https address, or a data:image address. PNG, JPG, SVG, GIF and WebP all work."
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the image shows, for people who can't see it."
+        },
+        "caption": {
+          "type": "string",
+          "description": "Optional line shown under the image."
+        }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "required": [
+        "id",
+        "track",
+        "topic",
+        "level",
+        "title",
+        "situation",
+        "question",
+        "options",
+        "factors",
+        "pushback",
+        "answer",
+        "coaching"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Unique. Progress is saved against it, so don't change it later."
+        },
+        "track": {
+          "$ref": "#/definitions/text",
+          "description": "Top-level group, e.g. Automation design. A new name creates a new track."
+        },
+        "topic": {
+          "$ref": "#/definitions/text"
+        },
+        "level": {
+          "enum": [
+            "Beginner",
+            "Intermediate",
+            "Advanced"
+          ]
+        },
+        "title": {
+          "$ref": "#/definitions/text"
+        },
+        "situation": {
+          "$ref": "#/definitions/text"
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/image"
+          },
+          "description": "Shown with the situation. Don't give the answer away here."
+        },
+        "facts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "value",
+              "label"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "$ref": "#/definitions/text"
+              },
+              "label": {
+                "$ref": "#/definitions/text"
+              }
+            }
+          }
+        },
+        "question": {
+          "$ref": "#/definitions/text"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "description": "Shown in random order. The best option must score 40.",
+          "items": {
+            "type": "object",
+            "required": [
+              "text",
+              "points",
+              "why"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "$ref": "#/definitions/text"
+              },
+              "points": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 40,
+                "description": "40 = best. 22 or more is sound enough to pass."
+              },
+              "why": {
+                "$ref": "#/definitions/text"
+              },
+              "image": {
+                "$ref": "#/definitions/image",
+                "description": "Optional, e.g. to compare candidate topologies."
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "Optional. Needed only if a follow-up refers to this option in onlyIf."
+              },
+              "outcome": {
+                "type": "object",
+                "required": [
+                  "result",
+                  "title",
+                  "text"
+                ],
+                "additionalProperties": false,
+                "description": "Optional. What happens if the player picks this option, shown before the verdict.",
+                "properties": {
+                  "result": {
+                    "enum": [
+                      "good",
+                      "mixed",
+                      "bad"
+                    ]
+                  },
+                  "title": {
+                    "$ref": "#/definitions/text"
+                  },
+                  "text": {
+                    "$ref": "#/definitions/text"
+                  },
+                  "codeTitle": {
+                    "$ref": "#/definitions/text"
+                  },
+                  "code": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Optional config, output or XML, one string per line. Shown exactly as typed."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "factors": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "text",
+              "weight"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "$ref": "#/definitions/text"
+              },
+              "weight": {
+                "enum": [
+                  "critical",
+                  "supporting",
+                  "trap"
+                ],
+                "description": "critical counts double, trap costs points."
+              }
+            }
+          }
+        },
+        "pushback": {
+          "type": "object",
+          "required": [
+            "challenge",
+            "replies"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "challenge": {
+              "$ref": "#/definitions/text"
+            },
+            "replies": {
+              "type": "array",
+              "minItems": 2,
+              "description": "Shown in random order. The best reply must score 25.",
+              "items": {
+                "type": "object",
+                "required": [
+                  "text",
+                  "points",
+                  "why"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "$ref": "#/definitions/text"
+                  },
+                  "points": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 25
+                  },
+                  "why": {
+                    "$ref": "#/definitions/text"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "answer": {
+          "type": "object",
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "$ref": "#/definitions/text"
+            },
+            "image": {
+              "$ref": "#/definitions/image",
+              "description": "Shown with the answer key: the reference design."
+            }
+          }
+        },
+        "coaching": {
+          "$ref": "#/definitions/text"
+        },
+        "followUps": {
+          "type": "array",
+          "description": "Optional questions asked after the verdict. They are scored separately from the main 100 points.",
+          "items": {
+            "$ref": "#/definitions/followUp"
+          }
+        }
+      }
+    },
+    "quickCall": {
+      "type": "object",
+      "required": [
+        "track",
+        "action",
+        "context",
+        "would",
+        "critical",
+        "why"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "track": {
+          "$ref": "#/definitions/text"
+        },
+        "action": {
+          "$ref": "#/definitions/text"
+        },
+        "context": {
+          "type": "string"
+        },
+        "would": {
+          "type": "boolean",
+          "description": "true if the right call is to do it."
+        },
+        "critical": {
+          "type": "boolean",
+          "description": "true counts double."
+        },
+        "why": {
+          "$ref": "#/definitions/text"
+        }
+      }
+    },
+    "followUp": {
+      "type": "object",
+      "required": [
+        "title",
+        "situation",
+        "question",
+        "answer"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "$ref": "#/definitions/text"
+        },
+        "situation": {
+          "$ref": "#/definitions/text"
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/image"
+          }
+        },
+        "question": {
+          "$ref": "#/definitions/text"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "description": "What do you do? Shown in random order. The best option must score 6.",
+          "items": {
+            "type": "object",
+            "required": [
+              "text",
+              "points",
+              "why"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "$ref": "#/definitions/text"
+              },
+              "points": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 6
+              },
+              "why": {
+                "$ref": "#/definitions/text"
+              }
+            }
+          }
+        },
+        "reasonQuestion": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional. Defaults to “Why?”"
+        },
+        "reasons": {
+          "type": "array",
+          "minItems": 2,
+          "description": "Why? Shown in random order. The best reason must score 4.",
+          "items": {
+            "type": "object",
+            "required": [
+              "text",
+              "points",
+              "why"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "$ref": "#/definitions/text"
+              },
+              "points": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 4
+              },
+              "why": {
+                "$ref": "#/definitions/text"
+              }
+            }
+          }
+        },
+        "answer": {
+          "type": "object",
+          "required": [
+            "text"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "$ref": "#/definitions/text"
+            },
+            "image": {
+              "$ref": "#/definitions/image"
+            },
+            "codeTitle": {
+              "$ref": "#/definitions/text"
+            },
+            "code": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Optional config, output or XML, one string per line. Shown exactly as typed."
+            }
+          }
+        },
+        "onlyIf": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional. Ask this only if the player picked one of these option ids."
+        },
+        "codeTitle": {
+          "$ref": "#/definitions/text"
+        },
+        "code": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Optional config, output or XML, one string per line. Shown exactly as typed."
+        },
+        "payload": {
+          "type": "array",
+          "minItems": 2,
+          "description": "Makes this a “select the risky lines” question, instead of options and reasons.",
+          "items": {
+            "type": "object",
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "issue": {
+                "$ref": "#/definitions/text",
+                "description": "Why this line is a problem. Lines without an issue are fine."
+              },
+              "ok": {
+                "$ref": "#/definitions/text",
+                "description": "Optional note on why this line is fine."
+              }
+            }
+          }
+        },
+        "statements": {
+          "type": "array",
+          "minItems": 2,
+          "description": "Makes this a “select every true statement” question, instead of options and reasons. Shown in random order.",
+          "items": {
+            "type": "object",
+            "required": [
+              "text",
+              "correct",
+              "why"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "$ref": "#/definitions/text"
+              },
+              "correct": {
+                "type": "boolean"
+              },
+              "why": {
+                "$ref": "#/definitions/text"
+              }
+            }
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "options",
+            "reasons"
+          ]
+        },
+        {
+          "required": [
+            "payload"
+          ]
+        },
+        {
+          "required": [
+            "statements"
+          ]
+        }
+      ]
+    }
+  }
+}
