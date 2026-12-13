@@ -707,16 +707,17 @@ footer.wrap{padding-block:20px 40px;color:var(--mut);font-size:14px}
     {
      "text": "Render CLI from Jinja2 templates with Ansible, and protect it with linters, peer review and a dry run before each deployment.",
      "points": 12,
-     "why": "Familiar and quick to start, but every check looks at text. Nothing knows that an Internet ACL must contain rules.",
+     "why": "Familiar and quick to start, but every check looks at text. Nothing knows that an Internet ACL must permit something.",
      "id": "jinja",
      "outcome": {
       "result": "bad",
-      "title": "The Internet ACL now accepts all traffic",
-      "text": "The first deployment finishes without errors. But a variable had been renamed, and the template’s default([]) filter turned the missing list into an empty one. The old ACL was removed and the new one has no rules, which these routers treat as “permit everything”. The linter, the reviewer and the playbook all said it was fine.",
+      "title": "The Internet ACL blocks everything",
+      "text": "The first deployment finishes without errors. But a variable had been renamed, and the template’s default([]) filter turned the missing list into an empty one. Every permit rule has gone, and only the final deny is left. Nothing from the Internet gets in, so your customers are cut off. The linter, the reviewer and the playbook all said it was fine.",
       "codeTitle": "What was sent, and what Ansible reported",
       "code": [
        "no ip access-list extended INTERNET-IN",
        "ip access-list extended INTERNET-IN",
+       " deny ip any any log",
        "interface GigabitEthernet0/0",
        " ip access-group INTERNET-IN in",
        "",
@@ -748,23 +749,25 @@ footer.wrap{padding-block:20px 40px;color:var(--mut);font-size:14px}
      "outcome": {
       "result": "mixed",
       "title": "The bad data is caught, but a template slips later",
-      "text": "The renamed variable is rejected straight away. Two months later someone renames a field in the model and forgets one template. Its default([]) filter hides the mistake, and the ACL renders with no rules. This time the post-check in the lab counts the rules and blocks the merge."
+      "text": "The renamed variable is rejected straight away. Two months later someone renames a field in the model and forgets one template. Its default([]) filter hides the mistake, and the ACL renders with nothing but the final deny. This time the post-check in the lab finds that permitted traffic is blocked, and stops the merge."
      }
     },
     {
      "text": "Write the NETCONF payloads as Jinja2 templates, and let each device validate what it receives against its own YANG.",
      "points": 14,
-     "why": "NETCONF checks structure, not intent. The payload is still text, and an empty rule list can be perfectly valid YANG.",
+     "why": "NETCONF checks structure, not intent. The payload is still text, and an ACL that blocks everything is perfectly valid YANG.",
      "id": "netconf-text",
      "outcome": {
       "result": "bad",
-      "title": "The router accepts an empty ACL",
-      "text": "A variable had been renamed, so the template rendered an ACL with no rules. The XML was well formed and matched the router’s YANG, so it replied “ok”. These routers treat an empty ACL as “permit everything”, so the Internet edge is now open.",
+      "title": "The router accepts an ACL that blocks everything",
+      "text": "A variable had been renamed, so the template rendered an ACL with no permit rules, only the final deny. The XML was well formed and matched the router’s YANG, so it replied “ok”. Nothing from the Internet gets in, and your customers are cut off.",
       "codeTitle": "What was sent, and the reply",
       "code": [
        "\u003cacl nc:operation=\"replace\">",
        "  \u003cname>INTERNET-IN\u003c/name>",
-       "  \u003crules>\u003c/rules>",
+       "  \u003crules>",
+       "    \u003crule>\u003caction>deny\u003c/action>\u003csource>any\u003c/source>\u003c/rule>",
+       "  \u003c/rules>",
        "\u003c/acl>",
        "",
        "\u003crpc-reply>\u003cok/>\u003c/rpc-reply>"
@@ -823,7 +826,7 @@ footer.wrap{padding-block:20px 40px;color:var(--mut);font-size:14px}
     ]
    },
    "answer": {
-    "text": "Put typed models in front of every deployment. They define what valid means: required fields, types, ranges, no unknown fields, and rules such as “an Internet ACL has at least one entry and ends with a deny”. Build the payload from those objects with a library, check it against the device’s YANG, and send it over NETCONF to the candidate datastore with a confirmed commit, where supported. Finish with post-checks that test the intent. NETCONF isn’t what saves you here. Validating the data is, and NETCONF avoids turning it back into unchecked text.",
+    "text": "Put typed models in front of every deployment. They define what valid means: required fields, types, ranges, no unknown fields, and rules such as “an Internet ACL has at least one permit rule and ends with a deny”. Build the payload from those objects with a library, check it against the device’s YANG, and send it over NETCONF to the candidate datastore with a confirmed commit, where supported. Finish with post-checks that test the intent. NETCONF isn’t what saves you here. Validating the data is, and NETCONF avoids turning it back into unchecked text.",
     "image": {
      "src": "images/validation-layer-answer.svg",
      "alt": "Service data goes into typed models, which reject invalid data with an error naming the field. Valid data is built into a payload with an XML library, checked against the device’s YANG, sent to the candidate datastore with a commit timer, then confirmed by post-checks",
@@ -833,57 +836,58 @@ footer.wrap{padding-block:20px 40px;color:var(--mut);font-size:14px}
    "coaching": "For every field in your model, ask what happens if it’s missing, empty or the wrong type. If the answer is “it deploys anyway”, that’s the next rule to write.",
    "followUps": [
     {
-     "title": "The Internet ACL accepts everything",
+     "title": "The Internet ACL blocks everything",
      "onlyIf": [
       "jinja",
       "netconf-text"
      ],
-     "situation": "It’s 14:50. The Internet-facing ACL on 4 edge routers has had no rules since 14:00, and those routers treat an empty ACL as “permit everything”. Somebody had renamed acl_rules to internet_acl_rules in the variable file. The template still used the old name, and its default([]) filter turned the missing variable into an empty list. Nobody has complained, because everything works.",
+     "situation": "It’s 14:10. Ten minutes ago a new Internet ACL went out to 4 edge routers, and the deployment reported success. Since then customers have been cut off, and the phones are ringing. Somebody had renamed acl_rules to internet_acl_rules in the variable file. The template still used the old name, and its default([]) filter turned the missing variable into an empty list. All the permit rules vanished, and only the final deny was left.",
      "codeTitle": "The template",
      "code": [
       "ip access-list extended INTERNET-IN",
       "{% for rule in acl_rules | default([]) %}",
       " {{ rule.action }} {{ rule.match }}",
-      "{% endfor %}"
+      "{% endfor %}",
+      " deny ip any any log"
      ],
      "question": "What do you do?",
      "options": [
       {
-       "text": "Restore the last good ACL, investigate what got in during the 50 minutes, then make an empty rule list fail validation before anything is rendered.",
+       "text": "Restore the last good ACL on all 4 routers and confirm that customers are back. Then make an empty rule list fail validation before anything is rendered.",
        "points": 6,
-       "why": "Best. It closes the hole, treats the gap as a security incident, and stops the whole class of error."
+       "why": "Best. Customers come first, and then you stop the whole class of error, not just this one."
       },
       {
-       "text": "Correct the variable name in the template, run the playbook again, and close the incident once the rules are back on all 4 routers.",
-       "points": 2,
-       "why": "Closes the hole, but nobody checks what got in, and the next missing variable will fail in the same way."
-      },
-      {
-       "text": "Restore the last good ACL, and remove the default([]) filter so that this template stops if the variable is missing.",
+       "text": "Restore the last good ACL on all 4 routers, and remove the default([]) filter so that this template stops if the variable is missing.",
        "points": 4,
-       "why": "Good, and quick to do. But a list that’s present and empty would still pass, and nobody has looked at the 50 minutes."
+       "why": "Good, and quick to do. But a list that’s present and empty would still pass, and other templates may have the same filter."
       },
       {
-       "text": "Shut down the Internet interfaces on all 4 routers until the root cause has been found and the template has been corrected.",
+       "text": "Correct the variable name in the template, test it in the lab, and then run the playbook again on all 4 routers.",
+       "points": 2,
+       "why": "It fixes the cause, but customers stay offline while you edit and test. Restore the old ACL first."
+      },
+      {
+       "text": "Take the ACL off the Internet interfaces until the template has been corrected, so that customers can connect again.",
        "points": 1,
-       "why": "Stops the exposure by causing an outage, when restoring a known good ACL takes a minute."
+       "why": "Customers are back, but the Internet edge now has no filter at all. The last good ACL is just as quick and much safer."
       }
      ],
      "reasons": [
       {
-       "text": "An Internet ACL with no rules is never valid, so the data should be rejected before it becomes config.",
+       "text": "An Internet ACL with no permit rules is never right, so the data should be rejected before it becomes config.",
        "points": 4,
        "why": "Right. The model knows what a valid ACL is. A template only knows how to print one."
+      },
+      {
+       "text": "The final deny caused the outage, so it should be taken out of the template.",
+       "points": 0,
+       "why": "It did its job. Without it, the ACL would have been empty, and Cisco IOS treats an empty ACL as “permit everything”. That would have opened the edge, with no phones ringing."
       },
       {
        "text": "Ansible should have noticed the missing variable, so this is a bug in the template module.",
        "points": 0,
        "why": "Ansible does stop on an undefined variable. The default([]) filter told it to carry on."
-      },
-      {
-       "text": "The playbook reported success and nobody has complained, so the risk was small.",
-       "points": 0,
-       "why": "An ACL that lets everything through causes no complaints. That’s what makes the failure silent."
       },
       {
        "text": "The reviewers should have noticed that the name had changed in one file but not in the other.",
@@ -892,7 +896,7 @@ footer.wrap{padding-block:20px 40px;color:var(--mut);font-size:14px}
       }
      ],
      "answer": {
-      "text": "Restore first, then investigate. Check flow records and logs for the 50 minutes as you would for any security incident. Then fix the class of error: the model requires at least one rule and an explicit final deny, and rejects field names it doesn’t recognise. Remove default filters that hide missing data. Add a post-check that counts the rules on the device and proves that a blocked test connection fails. Platforms differ in how they treat an empty ACL, so check yours."
+      "text": "Restore first, then fix the class of error. The model requires at least one permit rule and an explicit final deny, and rejects field names it doesn’t recognise. Remove default filters that hide missing data. Add a post-check that proves a permitted connection works and a blocked one fails. Deploy to one router first and run that check before the other three, so that one mistake can’t cut off everybody. Keep the final deny: it made this failure loud. An ACL with no lines at all can permit everything, depending on the platform, and that’s much harder to notice."
      }
     },
     {
@@ -1070,7 +1074,7 @@ footer.wrap{padding-block:20px 40px;color:var(--mut);font-size:14px}
       {
        "text": "It produces text, and has no idea whether that text is valid config.",
        "correct": true,
-       "why": "To Jinja, an ACL with no rules is as good as any other output. That’s why the data and the result both need checking."
+       "why": "To Jinja, an ACL that blocks every customer is as good as any other output. That’s why the data and the result both need checking."
       }
      ],
      "answer": {
