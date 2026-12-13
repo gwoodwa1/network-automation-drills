@@ -1972,6 +1972,79 @@
           }
         },
         {
+          "title": "TACACS stops letting you in",
+          "situation": "On a canary router, the new management config breaks TACACS. Your check only tested that the router answered, so the timed commit has already been confirmed. Now TACACS refuses to authorize anybody who opens a new session. By luck, a session you opened earlier still works, so you can repair this router. There are still more than 2,400 to go.",
+          "codeTitle": "What you see",
+          "code": [
+            "new session       login refused by TACACS",
+            "earlier session   still open, and can still edit the config",
+            "TACACS server     reachable, but refuses this router’s requests"
+          ],
+          "question": "What do you add to the plan, so that this can’t lock you out of a router?",
+          "options": [
+            {
+              "text": "Create a temporary local account as a separate change first, and prove that it works without TACACS. Remove it once the main change has succeeded.",
+              "points": 6,
+              "why": "Best. There’s a tested way in that doesn’t rely on TACACS, and it’s gone when you no longer need it."
+            },
+            {
+              "text": "Create a temporary local account in the same commit as the main change. Remove it once the change has succeeded.",
+              "points": 3,
+              "why": "The right idea, but nobody has tested the account before it’s needed. And if the commit is rolled back, the account goes with it."
+            },
+            {
+              "text": "Keep a session open to each router until a new login has been tested, so that you can always repair it from there.",
+              "points": 3,
+              "why": "A good habit, and it saved you this time. But a session can drop at any moment, so it shouldn’t be the only way back in."
+            },
+            {
+              "text": "Add a permanent local account with the same password on every router, so that there’s always a way in.",
+              "points": 2,
+              "why": "You would get back in. But one leaked password would then open 2,500 routers, and nobody would be reminded to change it."
+            },
+            {
+              "text": "Turn off TACACS authorization on each router before the change, and turn it back on afterwards.",
+              "points": 0,
+              "why": "Every user loses their limits during the change. And you’d only find out that TACACS is broken when you turn it back on."
+            }
+          ],
+          "reasonQuestion": "Why?",
+          "reasons": [
+            {
+              "text": "The way back in mustn’t depend on the thing you’re changing, and it has to be tested before you need it.",
+              "points": 4,
+              "why": "Right. The same goes for the console, and for the management network itself."
+            },
+            {
+              "text": "A timed commit would have undone the change, so the local account is only a formality.",
+              "points": 1,
+              "why": "It would have, if the check had failed. But it only undoes what your checks catch, and this one missed the fault."
+            },
+            {
+              "text": "If TACACS refuses a login, every router tries its local accounts next.",
+              "points": 0,
+              "why": "It depends on the platform and its settings. Many only try local accounts when the TACACS server doesn’t answer at all."
+            },
+            {
+              "text": "Local accounts are more secure than TACACS, so they’re safer to use during a change.",
+              "points": 0,
+              "why": "They’re harder to control and audit. That’s why this one is temporary."
+            }
+          ],
+          "answer": {
+            "text": "Add the local account first, as its own confirmed change, so that rolling back the main change doesn’t remove it. Then test it with TACACS refusing logins, as well as with TACACS unreachable, because routers can treat the two differently. With “group tacacs+ local”, Cisco IOS only tries the local account if the server doesn’t answer. With “tacplus password”, Junos tries it in both cases. If a refusal blocks the local account, use a login method that doesn’t ask TACACS, such as a console with local login only. Check that the account can run commands and change the config, not just log in. Use a different password for each router, keep them in a vault, and raise an alert whenever the account is used. Improve the check before the timed commit is confirmed too: log in through TACACS in a new session, and run a command. When the change has succeeded, or been rolled back and TACACS works again, remove the account and search every router for any left behind. Many teams also keep a permanent emergency account, with the same controls.",
+            "codeTitle": "The order of the steps",
+            "code": [
+              "1. add the temporary local account      its own commit, confirmed",
+              "2. test it                              TACACS refusing, then unreachable",
+              "3. make the main change                 timed commit",
+              "4. log in through TACACS, run a command in a new session",
+              "5. confirm the change                   only if step 4 worked",
+              "6. remove the temporary account         then check that it’s gone"
+            ]
+          }
+        },
+        {
           "title": "No reply to the commit",
           "situation": "During the third wave, one router accepts the edit. The tool sends the commit, but after 60 seconds there’s no reply and the SSH session drops. The router still answers ping. The tool needs to record a result and decide what to do next.",
           "codeTitle": "The log for this router (UTC)",
