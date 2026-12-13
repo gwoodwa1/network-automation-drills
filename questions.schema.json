@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Change Window question file",
+  "title": "Network Automation Drills question file",
   "type": "object",
   "required": [
     "scenarios",

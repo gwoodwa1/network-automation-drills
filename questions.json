@@ -1,6 +1,6 @@
 {
   "$schema": "./questions.schema.json",
-  "title": "Change Window",
+  "title": "Network Automation Drills",
   "scenarios": [
     {
       "id": "cicd-pipeline",
