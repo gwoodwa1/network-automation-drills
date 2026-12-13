@@ -14,7 +14,7 @@ Each drill gives you a realistic situation. You choose a design, say why, answer
 |---|---|
 | **Design the CI/CD pipeline** | Linting, unit tests with mocks, security and dependency checks, lab deployment with pre- and post-checks, branch protection, merge queues |
 | **Build a validation layer for config deployment** | Jinja2 and CLI compared with typed models and NETCONF, YANG, OpenConfig, type safety, data that is silently dropped |
-| **Review a Python script before it goes live** | Code smells from the field: hidden errors, passwords in code, versions compared as text, lists that remember, a variable that changes type, type checkers, a check written by AI |
+| **Review a Python script before it goes live** | Code smells from the field: hidden errors, passwords in code, versions compared as text, lists that remember, keys that are missing, a variable that changes type, type checkers, a check written by AI |
 | **Roll out a NETCONF change to 2,500 routers** | Canaries and waves, concurrency limits, candidate config and confirmed commit, NETCONF compared with RESTCONF and gNMI, losing TACACS access, commit timeouts, retries, memory use |
 | **Upgrade the software on 1,200 routers** | Redundancy groups, copying images without flooding the management network, checking image hashes with NETCONF, gNOI or CLI, approving a wave, when a router is really ready, recovering from a controller restart, choosing a tool |
 | **Pick a language for a locked-down network** | Choosing between Go, Rust, Python and C++ from a list of requirements, self-contained builds, security approval, what to do when the requirements change |

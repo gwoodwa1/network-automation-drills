@@ -1902,6 +1902,95 @@
           }
         },
         {
+          "title": "The key that isn’t there",
+          "situation": "A script reads a list of ports from an inventory API and sets the VLAN on each one. There’s no data contract: nobody has agreed which fields the API always sends, or what type they are. The first port works, and then the script stops.",
+          "codeTitle": "The code, the data and the error",
+          "code": [
+            "for port in reply[\"ports\"]:",
+            "    vlan = port[\"vlan\"][\"id\"]",
+            "    set_access_vlan(port[\"name\"], vlan)",
+            "",
+            "{\"name\": \"Ethernet1/1\", \"vlan\": {\"id\": 100}}",
+            "{\"name\": \"Ethernet1/2\"}",
+            "{\"name\": \"Ethernet1/3\", \"vlan\": null}",
+            "",
+            "KeyError: 'vlan'"
+          ],
+          "question": "How do you fix it?",
+          "options": [
+            {
+              "text": "Check every port when the data arrives, before changing anything. If a field is missing or empty, stop and say which port and which field.",
+              "points": 6,
+              "why": "Best. Nothing is changed until all the data is known to be good, and the message tells somebody what to fix."
+            },
+            {
+              "text": "Check each field just before you use it, and skip the port with a warning if it’s missing.",
+              "points": 4,
+              "why": "Safe for that port, and the warning helps. But some ports are changed before you find out that the data is bad."
+            },
+            {
+              "text": "Use .get() with a default, so that a missing VLAN becomes VLAN 1.",
+              "points": 0,
+              "why": "The error goes away, and the port is moved to VLAN 1 without anybody being told. A default is only right when you’d choose that value on purpose."
+            },
+            {
+              "text": "Put try and except KeyError around the loop, and log the error.",
+              "points": 1,
+              "why": "The script still stops at the second port, with the first already changed. It also misses the third port, which gives a TypeError."
+            }
+          ],
+          "reasonQuestion": "Why?",
+          "reasons": [
+            {
+              "text": "Without a data contract, any field can be missing, empty or the wrong type. So everything has to be checked before it’s used.",
+              "points": 4,
+              "why": "Right. You can’t rely on a promise that nobody made."
+            },
+            {
+              "text": "The API is broken, so its owners should fix it.",
+              "points": 1,
+              "why": "Tell them, but they never promised to send the field. Your script still has to cope."
+            },
+            {
+              "text": "Python should return None when a key is missing.",
+              "points": 0,
+              "why": "That’s what .get() does. With square brackets, the error is useful, because it stops you from using a value that isn’t there."
+            },
+            {
+              "text": "A missing key is rare, so one check on the first port is enough.",
+              "points": 0,
+              "why": "Here, the first port is fine, and the next two aren’t."
+            }
+          ],
+          "answer": {
+            "text": "Use square brackets when a key must be there, and .get() when it’s optional and you handle the None. Look at the third port too: the key is there, but its value is null. .get(\"vlan\", {}) doesn’t help, because the default is only used when the key is missing. You still get None, and the next step fails. The first version below checks by hand, which is fine for two fields. With more than that, the checks end up all over the code. So write the contract yourself, as in the second version. The Pydantic model says which fields must be there, their types and the VLAN range, and checks them all in one place. Then agree it with the owners of the API, so that they know what you depend on.",
+            "codeTitle": "Check by hand, or write the contract yourself",
+            "code": [
+              "def read_port(port: dict) -> tuple[str, int]:",
+              "    name = port.get(\"name\")",
+              "    if not name:",
+              "        raise ValueError(f\"port has no name: {port}\")",
+              "    vlan = port.get(\"vlan\")",
+              "    if not isinstance(vlan, dict) or \"id\" not in vlan:",
+              "        raise ValueError(f\"{name}: no VLAN ID\")",
+              "    return name, vlan[\"id\"]",
+              "",
+              "# Check every port first, and only then change the switch",
+              "ports = [read_port(port) for port in reply[\"ports\"]]",
+              "",
+              "# Or: the same checks and more, as a Pydantic model",
+              "class Vlan(BaseModel):",
+              "    id: int = Field(strict=True, ge=1, le=4094)",
+              "",
+              "class Port(BaseModel):",
+              "    name: str",
+              "    vlan: Vlan",
+              "",
+              "ports = [Port.model_validate(port) for port in reply[\"ports\"]]"
+            ]
+          }
+        },
+        {
           "title": "Why does vlan + 10 fail?",
           "situation": "Next, you review a function that creates a customer VLAN on a port, and a backup VLAN numbered 10 higher. Somebody calls it with VLAN 100, which is a number, and it stops with an error.",
           "codeTitle": "The function, and the error (shortened)",
