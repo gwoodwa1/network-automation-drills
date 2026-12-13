@@ -2099,6 +2099,155 @@ footer.wrap{padding-block:20px 40px;color:var(--mut);font-size:14px}
      }
     },
     {
+     "title": "Make the change without locking yourself out",
+     "situation": "Part of the change edits the filter that protects each router’s management access. One wrong line and you can’t log in to fix it. Another team’s script also edits these routers, at times you don’t control. The routers support NETCONF with a candidate config, validation and confirmed commit.",
+     "codeTitle": "What the router says it supports, shortened",
+     "code": [
+      "urn:ietf:params:netconf:capability:candidate:1.0",
+      "urn:ietf:params:netconf:capability:validate:1.1",
+      "urn:ietf:params:netconf:capability:confirmed-commit:1.1"
+     ],
+     "question": "How do you make the change on each router?",
+     "options": [
+      {
+       "text": "Lock the candidate, edit it and validate it. Commit with a timer, check that you can still log in, then confirm and unlock.",
+       "points": 6,
+       "why": "Best. Nobody else can interfere, the change goes live in one step, and the router undoes it by itself if you lose access."
+      },
+      {
+       "text": "Lock the candidate, edit it and validate it. Commit, check that you can still log in, and roll back if you can’t.",
+       "points": 3,
+       "why": "Nearly right. But if the filter locks you out, you can’t log in to send the rollback."
+      },
+      {
+       "text": "Edit the candidate and validate it. Commit with a timer, check that you can still log in, then confirm.",
+       "points": 3,
+       "why": "The timer protects your access. But without a lock, the other script’s unfinished edits could go live as part of your commit."
+      },
+      {
+       "text": "Send the lines over CLI, with a reload scheduled in ten minutes. Cancel the reload if you can still log in.",
+       "points": 2,
+       "why": "A well-known safety net, and better than none. But the lines take effect one at a time, and the way back is a reboot that takes every customer down."
+      },
+      {
+       "text": "Edit the running config directly over NETCONF, so that there are fewer steps to go wrong.",
+       "points": 0,
+       "why": "The edit is live straight away, with nothing to validate first and nothing to undo it if you lose access."
+      }
+     ],
+     "reasonQuestion": "Why?",
+     "reasons": [
+      {
+       "text": "Each step covers a different risk: the lock stops other edits, the candidate avoids a half-made change, and the timer covers losing access.",
+       "points": 4,
+       "why": "Right. Leave one out, and that risk comes back."
+      },
+      {
+       "text": "Validation proves that the change is safe, so the other steps are only a backup.",
+       "points": 1,
+       "why": "Validation catches broken config. A filter that blocks your own access can be perfectly valid."
+      },
+      {
+       "text": "The lock is enough, because most failed changes are caused by two people editing at once.",
+       "points": 0,
+       "why": "The lock keeps others out. It does nothing about a mistake in your own change."
+      },
+      {
+       "text": "A candidate config makes the change faster, so the router is at risk for less time.",
+       "points": 0,
+       "why": "It adds steps, so it may take a little longer. The benefit is that nothing is live until you commit."
+      }
+     ],
+     "answer": {
+      "text": "Lock the candidate first. If the lock is refused, stop and find out who holds it, or whether somebody left edits behind. Put the whole change in the candidate, where it has no effect yet, and validate it. Then commit with a timer. Open a new session to test access, because the one you’re using may keep working, and run the service checks. If all is well, send a second commit to confirm, then unlock. If not, cancel it, or let the timer run out: the router goes back to the old config either way. Some CLIs, including Junos and IOS XR, offer a candidate and a confirmed commit too. NETCONF’s advantage is that these are standard operations with structured replies, so a tool can act on each result without reading screen output. They’re optional, so check what each router lists when you connect.",
+      "image": {
+       "src": "images/netconf-safe-change.svg",
+       "alt": "Lock, edit the candidate, validate, then commit with a timer. A good check leads to confirming and unlocking. A bad check, or no answer in time, brings the old config back",
+       "caption": "If you’re locked out, doing nothing is enough to recover."
+      },
+      "codeTitle": "The same steps with ncclient",
+      "code": [
+       "with m.locked(\"candidate\"):",
+       "    m.edit_config(target=\"candidate\", config=change)",
+       "    m.validate(source=\"candidate\")",
+       "    m.commit(confirmed=True, timeout=\"300\")",
+       "    if service_is_healthy():      # uses a new session",
+       "        m.commit()                # confirm: the change stays",
+       "    else:",
+       "        m.cancel_commit()         # undo it now"
+      ]
+     }
+    },
+    {
+     "title": "“Let’s use RESTCONF or gNMI instead”",
+     "situation": "You’ve explained the plan: lock, candidate, validate, timed commit, confirm. A colleague isn’t convinced: “RESTCONF works with the candidate config too, and so does a gNMI Set. They’re easier to code against, so we don’t need NETCONF.” All 2,500 routers support NETCONF and RESTCONF. Some support gNMI, and a few of those have its commit-confirmed extension.",
+     "question": "What do you decide for this change?",
+     "options": [
+      {
+       "text": "Use NETCONF. It’s the only one of the three that lets you lock the config, hold the change in a candidate, and choose when it goes live.",
+       "points": 6,
+       "why": "Best. This change can lock you out, and another script edits the same routers, so you need those controls on every router."
+      },
+      {
+       "text": "Use a gNMI Set with the commit-confirmed extension where it’s supported, and NETCONF on the other routers.",
+       "points": 4,
+       "why": "The timed rollback would protect your access. But gNMI has no lock to keep the other script out, and you’d have two methods to build and test."
+      },
+      {
+       "text": "Use RESTCONF, and put the whole change in a single request, so that all of it is applied or none of it.",
+       "points": 2,
+       "why": "Good practice for RESTCONF. But the change goes live as soon as it’s accepted, and nothing undoes it if you lose access."
+      },
+      {
+       "text": "Use whichever the team finds easiest, because all three can use the same YANG models.",
+       "points": 1,
+       "why": "The data may be the same, but the safety features aren’t. Those are what this change depends on."
+      },
+      {
+       "text": "Use NETCONF, because RESTCONF and gNMI are only meant for reading data.",
+       "points": 1,
+       "why": "The right choice for the wrong reason. Both can change config, and both are useful for it."
+      }
+     ],
+     "reasonQuestion": "Why?",
+     "reasons": [
+      {
+       "text": "A device having a candidate isn’t enough. What matters is whether you can lock it, hold it, and decide when to commit and when to undo.",
+       "points": 4,
+       "why": "Right. With RESTCONF, the router may use its candidate internally, but it commits for you straight after each edit."
+      },
+      {
+       "text": "A gNMI Set with several changes could stop halfway, and leave the router with only some of them.",
+       "points": 0,
+       "why": "The gNMI specification treats one Set as a transaction: all of it is applied, or none of it."
+      },
+      {
+       "text": "NETCONF has been around the longest, so it has fewer bugs.",
+       "points": 0,
+       "why": "Age doesn’t prove quality. Compare what each one can do on your routers."
+      },
+      {
+       "text": "NETCONF works on all 2,500 routers, so there’s only one method to build and test.",
+       "points": 2,
+       "why": "A good practical reason, but RESTCONF works on all of them too. The safety features are what decide it."
+      }
+     ],
+     "answer": {
+      "text": "Your colleague is partly right. If a router has a candidate but doesn’t allow direct edits to running, RESTCONF edits do go through the candidate. But the RESTCONF standard says the router must commit it straight after each edit, along with anything else that’s waiting there. RESTCONF can’t lock the config, and it’s refused if a NETCONF session holds the lock. It can also catch you out: while your NETCONF timer is running, a RESTCONF edit from another tool can count as the confirmation, unless you set a persist ID. Keeping the lock until you’ve confirmed prevents that too. gNMI comes closer. A Set is applied completely or not at all, and the commit-confirmed extension adds a timer, but there’s no lock and no candidate that you control. RESTCONF suits small, simple changes from web tools, and gNMI suits streaming telemetry and replacing config from a controller that owns the whole device. For a risky change on shared routers, use NETCONF.",
+      "codeTitle": "What the standards offer the client",
+      "code": [
+       "                       NETCONF     RESTCONF      gNMI Set",
+       "lock the config        yes         no            no",
+       "hold a candidate       optional    no            no",
+       "choose when it’s live  optional    no, at once   no, at once",
+       "all or nothing         optional    per request   per request",
+       "timed undo             optional    no            optional extension",
+       "",
+       "optional = the router has to support it, so check before you rely on it"
+      ]
+     }
+    },
+    {
      "title": "No reply to the commit",
      "situation": "During the third wave, one router accepts the edit. The tool sends the commit, but after 60 seconds there’s no reply and the SSH session drops. The router still answers ping. The tool needs to record a result and decide what to do next.",
      "codeTitle": "The log for this router (UTC)",

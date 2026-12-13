@@ -14,7 +14,7 @@ Each drill gives you a realistic situation. You choose a design, say why, answer
 |---|---|
 | **Design the CI/CD pipeline** | Linting, unit tests with mocks, security and dependency checks, lab deployment with pre- and post-checks, branch protection, merge queues |
 | **Build a validation layer for config deployment** | Jinja2 and CLI compared with typed models and NETCONF, YANG, OpenConfig, type safety, data that is silently dropped |
-| **Roll out a NETCONF change to 2,500 routers** | Canaries and waves, concurrency limits, commit timeouts, retries, memory use |
+| **Roll out a NETCONF change to 2,500 routers** | Canaries and waves, concurrency limits, candidate config and confirmed commit, NETCONF compared with RESTCONF and gNMI, commit timeouts, retries, memory use |
 | **Upgrade the software on 1,200 routers** | Redundancy groups, approving a wave, when a router is really ready, recovering from a controller restart, choosing a tool |
 
 In the second scenario, your choice decides what happens next and which follow-up questions you get.

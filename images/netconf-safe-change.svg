@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="Helvetica Neue,Helvetica,Arial,sans-serif"><defs><marker id="m141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="s141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="mc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="sc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="m1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="s1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="ma8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker><marker id="sa8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker></defs><rect width="760" height="330" fill="#fff"/><rect x="15" y="45" width="160" height="85" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="95.0" y="75.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">1. Lock</text>
+<text x="95.0" y="92.0" font-size="13" fill="#5d5850" text-anchor="middle">nobody else</text>
+<text x="95.0" y="109.0" font-size="13" fill="#5d5850" text-anchor="middle">can edit</text>
+<rect x="205" y="45" width="160" height="85" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="285.0" y="75.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">2. Edit</text>
+<text x="285.0" y="92.0" font-size="13" fill="#5d5850" text-anchor="middle">the candidate,</text>
+<text x="285.0" y="109.0" font-size="13" fill="#5d5850" text-anchor="middle">not running</text>
+<rect x="395" y="45" width="160" height="85" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="475.0" y="75.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">3. Validate</text>
+<text x="475.0" y="92.0" font-size="13" fill="#5d5850" text-anchor="middle">the router checks</text>
+<text x="475.0" y="109.0" font-size="13" fill="#5d5850" text-anchor="middle">the candidate</text>
+<rect x="585" y="45" width="160" height="85" rx="7" fill="#141210" stroke="#141210" stroke-width="1.6"/>
+<text x="665.0" y="75.0" font-size="15" fill="#fff" text-anchor="middle" font-weight="700">4. Commit</text>
+<text x="665.0" y="92.0" font-size="13" fill="#d6d0c7" text-anchor="middle">confirmed, with</text>
+<text x="665.0" y="109.0" font-size="13" fill="#d6d0c7" text-anchor="middle">a 5-minute timer</text>
+<line x1="175" y1="87.5" x2="202" y2="87.5" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="365" y1="87.5" x2="392" y2="87.5" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="555" y1="87.5" x2="582" y2="87.5" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<rect x="580" y="205" width="170" height="85" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="665.0" y="235.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">5. Check</text>
+<text x="665.0" y="252.0" font-size="13" fill="#5d5850" text-anchor="middle">can you log in?</text>
+<text x="665.0" y="269.0" font-size="13" fill="#5d5850" text-anchor="middle">is service healthy?</text>
+<line x1="665.0" y1="130" x2="665.0" y2="202" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<rect x="200" y="180" width="290" height="60" rx="7" fill="#fff" stroke="#1f6b3a" stroke-width="1.6"/>
+<text x="345.0" y="206.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">6. Confirm, then unlock</text>
+<text x="345.0" y="223.0" font-size="13" fill="#1f6b3a" text-anchor="middle">the check passed, so the change stays</text>
+<rect x="200" y="255" width="290" height="60" rx="7" fill="#fff" stroke="#c8371e" stroke-width="1.6"/>
+<text x="345.0" y="281.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">The old config comes back</text>
+<text x="345.0" y="298.0" font-size="13" fill="#c8371e" text-anchor="middle">the check failed, or time ran out</text>
+<line x1="580" y1="230" x2="494" y2="212" stroke="#1f6b3a" stroke-width="1.6" marker-end="url(#m1f6b3a)"/>
+<line x1="580" y1="266" x2="494" y2="284" stroke="#c8371e" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#mc8371e)"/></svg>
