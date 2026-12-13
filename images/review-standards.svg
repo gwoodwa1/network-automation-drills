@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" font-family="Helvetica Neue,Helvetica,Arial,sans-serif"><defs><marker id="m141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="s141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="mc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="sc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="m1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="s1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="ma8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker><marker id="sa8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker></defs><rect width="760" height="250" fill="#fff"/><text x="200" y="30" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Most of the comments</text>
+<text x="560" y="30" font-size="15" fill="#c8371e" text-anchor="middle" font-weight="700">All six incidents</text>
+<rect x="70" y="48" width="260" height="54" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="200.0" y="71.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Names</text>
+<text x="200.0" y="88.0" font-size="13" fill="#5d5850" text-anchor="middle">“call it something else”</text>
+<rect x="70" y="112" width="260" height="54" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="200.0" y="135.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Layout</text>
+<text x="200.0" y="152.0" font-size="13" fill="#5d5850" text-anchor="middle">“move this line”</text>
+<rect x="70" y="176" width="260" height="54" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="200.0" y="199.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Classes</text>
+<text x="200.0" y="216.0" font-size="13" fill="#5d5850" text-anchor="middle">“make it object-oriented”</text>
+<rect x="430" y="48" width="260" height="54" rx="7" fill="#fff" stroke="#c8371e" stroke-width="1.6"/>
+<text x="560.0" y="71.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Unchecked data</text>
+<text x="560.0" y="88.0" font-size="13" fill="#c8371e" text-anchor="middle">3 incidents</text>
+<rect x="430" y="112" width="260" height="54" rx="7" fill="#fff" stroke="#c8371e" stroke-width="1.6"/>
+<text x="560.0" y="135.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Errors nobody saw</text>
+<text x="560.0" y="152.0" font-size="13" fill="#c8371e" text-anchor="middle">2 incidents</text>
+<rect x="430" y="176" width="260" height="54" rx="7" fill="#fff" stroke="#c8371e" stroke-width="1.6"/>
+<text x="560.0" y="199.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">No tests</text>
+<text x="560.0" y="216.0" font-size="13" fill="#c8371e" text-anchor="middle">1 incident</text></svg>

@@ -2620,6 +2620,546 @@ footer.wrap{padding-block:20px 40px;color:var(--mut);font-size:14px}
    ]
   },
   {
+   "id": "review-standards",
+   "track": "Automation design",
+   "topic": "Python code smells",
+   "level": "Advanced",
+   "title": "Agree coding standards before you review code",
+   "situation": "Eight engineers add Python to one growing codebase, and each has their own style. Nothing has been agreed, so reviews take three days, and most comments are about names, layout and whether something should be a class. Meanwhile, problems still reach the network. Of the last six incidents, three came from data with missing or wrong fields, two from errors that nobody saw, and one from a change with no tests. You’ve been asked to fix this.",
+   "images": [
+    {
+     "src": "images/review-standards.svg",
+     "alt": "Three sets of review comments: names, layout and classes get most of the comments. Unchecked data, hidden errors and missing tests get few comments, but caused all six of the last incidents",
+     "caption": "What reviewers talk about, and what breaks the network."
+    }
+   ],
+   "facts": [
+    {
+     "value": "8 engineers",
+     "label": "and no agreed standard"
+    },
+    {
+     "value": "3 days",
+     "label": "for a typical review"
+    },
+    {
+     "value": "Names and layout",
+     "label": "get most of the comments"
+    },
+    {
+     "value": "3 of 6",
+     "label": "incidents from unchecked data"
+    },
+    {
+     "value": "2 of 6",
+     "label": "from errors nobody saw"
+    },
+    {
+     "value": "1 of 6",
+     "label": "from an untested change"
+    }
+   ],
+   "question": "What do you do?",
+   "options": [
+    {
+     "text": "Agree a short standard as a team first, including small functions that do one thing. Then review for harm before design, and leave style to tools.",
+     "points": 40,
+     "why": "Best. Everybody knows what good code looks like before they write it, and reviews can look for what causes incidents."
+    },
+    {
+     "text": "Write one checklist for everything yourself: data models, SOLID, classes, logging, tests and style. Every item must pass before a merge.",
+     "points": 14,
+     "why": "The right items are in there, but nobody agreed to them, and nothing says which matter most. Small scripts get the same treatment as large apps, and reviews get slower."
+    },
+    {
+     "text": "Make the pipeline require 90% test coverage, and let reviewers approve anything that passes.",
+     "points": 16,
+     "why": "Easy to measure, and tests do help. But coverage only shows that a line ran, not that anybody checked the result or the data."
+    },
+    {
+     "text": "Trust each reviewer’s judgement. They’re experienced, and a written standard would slow them down.",
+     "points": 6,
+     "why": "That’s what happens today. Reviews take three days, and the problems still get through."
+    }
+   ],
+   "factors": [
+    {
+     "text": "Eight people can only build one codebase together if they agree first how the code should look",
+     "weight": "critical"
+    },
+    {
+     "text": "Data with no agreed model can be missing, wrong or sent to the wrong place, and it caused half of the incidents",
+     "weight": "critical"
+    },
+    {
+     "text": "If errors are hidden and nothing is logged, nobody knows that a change went wrong",
+     "weight": "supporting"
+    },
+    {
+     "text": "Tests matter most for what can go wrong, such as a lost connection or a bad reply",
+     "weight": "supporting"
+    },
+    {
+     "text": "Small functions that do one thing are easier to read, test, reuse and change by somebody else",
+     "weight": "supporting"
+    },
+    {
+     "text": "How much structure the code needs depends on its size, its users and how long it will live",
+     "weight": "supporting"
+    },
+    {
+     "text": "Good code puts everything in classes and follows every SOLID principle",
+     "weight": "trap"
+    },
+    {
+     "text": "If the test coverage is high, the code has been tested well",
+     "weight": "trap"
+    }
+   ],
+   "pushback": {
+    "challenge": "SOLID is how professionals write software. Why isn’t it at the top of the list?",
+    "replies": [
+     {
+      "text": "SOLID is old, and most Python developers don’t use it. Simple code is always better.",
+      "points": 5,
+      "why": "Too sweeping. SOLID has useful ideas, and large apps need structure."
+     },
+     {
+      "text": "Its best idea for us is already in there: small functions that do one thing. But it didn’t cause any of our six incidents. Unchecked data and hidden errors caused five. And a 60-line script doesn’t need five classes.",
+      "points": 25,
+      "why": "Strong: keeps what’s useful, and uses the team’s own incidents to set the order."
+     },
+     {
+      "text": "Fair point. We’ll put SOLID first, and ask for every script to be rewritten as classes over the next few months.",
+      "points": 3,
+      "why": "Months of work on code that already runs, with none of the causes of the incidents fixed."
+     }
+    ]
+   },
+   "answer": {
+    "text": "Step 1 is to agree the standard as a team, before anybody reviews against it. Keep it to a page: small functions that do one thing, a data model for data from outside, errors that are never hidden, and tests for what can go wrong. Small functions matter most as the codebase grows, because eight people can then work on it without getting in each other’s way. Step 2 is to review in order of harm. First, what blocks a merge: data that’s used without being checked, errors that are hidden, no record of what was changed, passwords in the code, and risky paths with no tests. Second, what to discuss: whether each part has one job, whether the size of the design fits the task, and whether the next person can read it. SOLID belongs here, as a set of ideas and not as a rule. Third, what to leave to tools: layout, names, imports and type hints. Run a formatter, a linter and a type checker in the pipeline, so that nobody has to write those comments. Look at the order again after each incident. If the problems change, the list should too.",
+    "image": {
+     "src": "images/review-standards-answer.svg",
+     "alt": "Step 1: agree the standard as a team, with small functions that do one thing. Step 2: review in order of harm. Block the merge: unchecked data, hidden errors, no logs, untested risks. Discuss: one job for each part, the right size, easy to read. Leave to tools: layout, names, imports and type hints",
+     "caption": "Reference design: agree first, then review in order of harm."
+    }
+   },
+   "coaching": "Say in each comment which level it is: “blocks the merge”, “let’s discuss” or “only a suggestion”. The author then knows what has to change, and small points don’t hold up good work.",
+   "followUps": [
+    {
+     "title": "How do you agree the standard?",
+     "situation": "The eight engineers have different backgrounds. Some write short scripts, some like classes, and two are new to Python. You want a standard that they’ll all use.",
+     "question": "What do you do first?",
+     "options": [
+      {
+       "text": "Write a one-page draft together, using examples from your own code. Try it for a month, and keep it in the repository, where anybody can suggest a change.",
+       "points": 6,
+       "why": "Best. People follow rules that they helped to write, and the examples show what the words mean."
+      },
+      {
+       "text": "Choose the most experienced engineer to write it, and ask the others to follow it.",
+       "points": 3,
+       "why": "Quick, and it may be a good document. But the others had no say, and the old arguments will come back in reviews."
+      },
+      {
+       "text": "Copy a large company’s style guide, and make it the rule from Monday.",
+       "points": 2,
+       "why": "A useful starting point. But it’s long, it was written for other problems, and few people will read all of it."
+      },
+      {
+       "text": "Start reviewing more strictly, and let the standard grow out of the comments.",
+       "points": 1,
+       "why": "Authors would only learn the rules by breaking them, and each reviewer would have different ones."
+      }
+     ],
+     "reasonQuestion": "Why start here?",
+     "reasons": [
+      {
+       "text": "People need to know what good looks like before they write the code. In a review, it’s late and it feels personal.",
+       "points": 4,
+       "why": "Right. With an agreed standard, a comment points to the page and not to the person."
+      },
+      {
+       "text": "Once there’s a standard, reviews aren’t needed.",
+       "points": 0,
+       "why": "A standard removes the small arguments. People still have to look for wrong data and hidden errors."
+      },
+      {
+       "text": "Everybody will write exactly the same code.",
+       "points": 0,
+       "why": "That isn’t the aim. The code should be easy for any of them to read and change."
+      },
+      {
+       "text": "A standard is mainly for new people.",
+       "points": 1,
+       "why": "It helps them most at first. But the six incidents weren’t only caused by new people."
+      }
+     ],
+     "answer": {
+      "text": "Start with the rules that help people work in the same codebase. The most useful one is small functions that do one thing. Each has a clear name, type hints for what goes in and out, and a test. Then two people can change two functions on the same day, and a new engineer can add one without understanding the whole program. If you need “and” to describe what a function does, it’s probably two functions. Let tools apply whatever they can, such as layout and imports. Don’t rewrite all the old code at once. Bring each part up to the standard when you next change it.",
+      "codeTitle": "Small functions that do one thing",
+      "code": [
+       "def read_ports(switch: Switch) -> list[Port]: ...",
+       "",
+       "def ports_to_shut(ports: list[Port]) -> list[str]: ...",
+       "",
+       "def shut_ports(switch: Switch, names: list[str]) -> None: ..."
+      ]
+     }
+    },
+    {
+     "title": "What should block a merge?",
+     "situation": "The team tries out the new standard on last week’s reviews. Somebody has drafted a list of rules from the comments.",
+     "question": "Select every statement that’s true.",
+     "statements": [
+      {
+       "text": "Using fields from an API reply without checking them should block the merge.",
+       "correct": true,
+       "why": "Without a data model, a missing or wrong field goes straight into the config."
+      },
+      {
+       "text": "Catching an error and carrying on without a word should block the merge.",
+       "correct": true,
+       "why": "The change looks like a success, and nobody goes to check."
+      },
+      {
+       "text": "A script that changes devices and doesn’t log which ones should be blocked.",
+       "correct": true,
+       "why": "After a failure, you need to know what was changed. You can’t log it afterwards."
+      },
+      {
+       "text": "A change to rollback code with no test for a failed rollback should be blocked.",
+       "correct": true,
+       "why": "It’s the code you need on the worst night, and the hardest to try out by hand."
+      },
+      {
+       "text": "Using functions where a class was possible should block the merge.",
+       "correct": false,
+       "why": "Functions are often the simpler choice in Python. Ask for a class only when it solves a problem."
+      },
+      {
+       "text": "A fall in test coverage from 84% to 83% should always block the merge.",
+       "correct": false,
+       "why": "Look at what isn’t tested. One percent could be a help message, or it could be the rollback."
+      },
+      {
+       "text": "A function name that could be clearer should block the merge.",
+       "correct": false,
+       "why": "Suggest a better one, and let the author decide. If the name is misleading, that’s worth discussing."
+      }
+     ],
+     "answer": {
+      "text": "Ask what happens if you merge it as it is. If the network could get the wrong config, or if nobody would notice a failure, it blocks. If the code would only be a little harder to work with, discuss it or suggest it. Keep the list of blockers short. If everything blocks, people stop reading the comments, and the important ones get lost."
+     }
+    },
+    {
+     "title": "Script or app?",
+     "situation": "Two pieces of work are waiting for review. The first is a one-off job that renames the descriptions on 40 switches. It has 14 classes, a plugin system and a database. The second is a 900-line script with no functions. Five teams run it every night to build firewall rules, each with its own edited copy.",
+     "question": "What do you ask for?",
+     "options": [
+      {
+       "text": "Make the first a short script with checks, a dry run and a log. Turn the second into a small app with modules, tests and releases.",
+       "points": 6,
+       "why": "Best. Each one gets the amount of structure that its job needs."
+      },
+      {
+       "text": "Make both into apps with the same structure, so that the team only has one way of working.",
+       "points": 2,
+       "why": "Right for the second. The first would take longer to build than the job it does."
+      },
+      {
+       "text": "Make both into short scripts, because simple code is easier to read.",
+       "points": 1,
+       "why": "Right for the first. But 900 lines that five teams depend on won’t fit in a short script."
+      },
+      {
+       "text": "Approve both, because they work.",
+       "points": 0,
+       "why": "The first will be hard for anybody else to check. The second already has five different versions."
+      }
+     ],
+     "reasonQuestion": "How do you decide how much structure to ask for?",
+     "reasons": [
+      {
+       "text": "Look at how long it will live, how many people depend on it, and what happens if it goes wrong.",
+       "points": 4,
+       "why": "Right. Structure costs time, so use it where it will be paid back."
+      },
+      {
+       "text": "Count the lines. Under 100 is a script, and anything longer is an app.",
+       "points": 1,
+       "why": "Length is a clue, but a 50-line program that runs every night can matter more than a 500-line one-off."
+      },
+      {
+       "text": "Always build an app, because scripts always grow.",
+       "points": 0,
+       "why": "Many scripts run once and are never used again."
+      },
+      {
+       "text": "Let the author choose, because they have to maintain it.",
+       "points": 0,
+       "why": "The next person has to maintain it as well."
+      }
+     ],
+     "answer": {
+      "text": "Too much structure and too little are both problems. These are signs that a script has become an app: other teams use it, it runs without anybody watching, people copy and edit it, or it has to remember things between runs. These are signs of an app that should have been a script: more classes than tasks, settings that nobody changes, and layers that only pass a call along. Both still need the basics. Even a script that runs once should check its data, stop on errors, offer a dry run and log what it changed."
+     }
+    },
+    {
+     "title": "Does this need to be a class?",
+     "situation": "A merge request adds a class that builds an interface description. The author says that the team should write everything in an object-oriented way.",
+     "codeTitle": "The merge request",
+     "code": [
+      "class DescriptionBuilder:",
+      "    def __init__(self, customer, circuit):",
+      "        self.customer = customer",
+      "        self.circuit = circuit",
+      "",
+      "    def build(self):",
+      "        return f\"CUST:{self.customer} CCT:{self.circuit}\"",
+      "",
+      "text = DescriptionBuilder(\"Acme\", \"C-1042\").build()"
+     ],
+     "question": "What do you suggest?",
+     "options": [
+      {
+       "text": "Use a function: description(customer, circuit). Suggest a class when there’s something to keep between calls.",
+       "points": 6,
+       "why": "Best. It’s two lines, it’s easy to test, and nothing is lost."
+      },
+      {
+       "text": "Keep the class, and add a base class so that other builders can be added later.",
+       "points": 0,
+       "why": "This adds structure for something that nobody has asked for."
+      },
+      {
+       "text": "Keep the class, because it works and the rest of the code uses classes.",
+       "points": 2,
+       "why": "It does no harm on its own. But the habit makes the code longer and harder to follow."
+      },
+      {
+       "text": "Remove every class from the project, because functions are simpler.",
+       "points": 1,
+       "why": "Too far the other way. Some things are clearer as a class."
+      }
+     ],
+     "reasonQuestion": "Why?",
+     "reasons": [
+      {
+       "text": "It’s created, used once and thrown away. A class with one method and nothing to remember is a function with extra steps.",
+       "points": 4,
+       "why": "Right. Ask what the object remembers between calls. Here, the answer is nothing."
+      },
+      {
+       "text": "Classes are slow in Python.",
+       "points": 0,
+       "why": "The difference is tiny. This is about how easy it is to read."
+      },
+      {
+       "text": "Object-oriented code doesn’t follow SOLID.",
+       "points": 0,
+       "why": "SOLID was written for object-oriented code. It just doesn’t say that everything has to be a class."
+      },
+      {
+       "text": "Network engineers don’t understand classes.",
+       "points": 0,
+       "why": "Many do. Simpler code helps everybody, including the person who wrote it."
+      }
+     ],
+     "answer": {
+      "text": "In Python, a function in a module is a normal way to organise code. Use a class when data and behaviour belong together over time, such as a device connection that opens, sends several requests and closes. Use a dataclass or a Pydantic model for data with named fields, because that gives you the data contract. For everything else, start with a function. It’s easy to turn it into a class later, if you need to.",
+      "codeTitle": "As a function",
+      "code": [
+       "def description(customer: str, circuit: str) -> str:",
+       "    return f\"CUST:{customer} CCT:{circuit}\""
+      ]
+     }
+    },
+    {
+     "title": "One function does everything",
+     "situation": "This function finds ports that nobody uses and shuts them down. The rule for “unused” has been wrong twice. There are no tests, and the author says that it can’t be tested without a real switch.",
+     "codeTitle": "The function",
+     "code": [
+      "def clean_up(host):",
+      "    switch = connect(host)",
+      "    for port in switch.get_ports():",
+      "        if port.status == \"down\" and port.idle_days > 90:",
+      "            switch.shutdown(port.name)",
+      "            send_email(f\"{host} {port.name} shut down\")"
+     ],
+     "question": "What do you ask for?",
+     "options": [
+      {
+       "text": "Move the rule into a function of its own that takes the ports and returns the ones to shut down. Test that with plain data.",
+       "points": 6,
+       "why": "Best. The part that keeps going wrong can now be tested in milliseconds, with no switch and no mocks."
+      },
+      {
+       "text": "Keep the function as it is, and test it with mocks for the switch and the email.",
+       "points": 3,
+       "why": "Better than no tests. But every test of a simple rule needs a pretend switch and a pretend mail server."
+      },
+      {
+       "text": "Test it by hand on a lab switch before each release.",
+       "points": 1,
+       "why": "Useful as a last check. But it’s slow, and nobody will try every case by hand."
+      },
+      {
+       "text": "Split it into six classes, with one for each step.",
+       "points": 1,
+       "why": "It does separate the steps, but with much more code than a six-line function needs."
+      }
+     ],
+     "reasonQuestion": "Why does it help?",
+     "reasons": [
+      {
+       "text": "Reading from the switch, deciding what to do and changing the switch are separate jobs. Once the decision stands alone, it’s easy to test and to read.",
+       "points": 4,
+       "why": "Right. This is what people mean by separation of concerns."
+      },
+      {
+       "text": "Short functions run faster.",
+       "points": 0,
+       "why": "The speed is the same. The gain is in testing and reading."
+      },
+      {
+       "text": "Every function should be shorter than five lines.",
+       "points": 0,
+       "why": "Length isn’t the point. What matters is that each function has one job."
+      },
+      {
+       "text": "It means that the code no longer needs a switch.",
+       "points": 1,
+       "why": "The rule doesn’t. The rest still does, and needs a test of its own."
+      }
+     ],
+     "answer": {
+      "text": "This is the “small functions that do one thing” rule at work. Split the code where it meets the outside world. One part reads from the switch, one decides, and one makes the change. The deciding part only works with data, so you can test every case you can think of: 90 days, 91 days, a port that’s up, or an uplink that’s down because of a fault. You also get a dry run almost for free, because you can print the list before you act on it. Then use a few tests with mocks to check that the right ports are sent to the switch, and that an error is handled.",
+      "codeTitle": "The decision on its own, and a test",
+      "code": [
+       "def ports_to_shut(ports: list[Port]) -> list[str]:",
+       "    return [p.name for p in ports",
+       "            if p.status == \"down\" and p.idle_days > 90]",
+       "",
+       "def test_port_idle_for_exactly_90_days_is_kept():",
+       "    port = Port(name=\"Ethernet1/5\", status=\"down\", idle_days=90)",
+       "    assert ports_to_shut([port]) == []"
+      ]
+     }
+    },
+    {
+     "title": "92% coverage, and it still fails",
+     "situation": "A merge request has 92% test coverage, and every test passes. On the first real switch, it stops with an error. The config was loaded but never committed.",
+     "codeTitle": "The code and its test",
+     "code": [
+      "def deploy(switch, config):",
+      "    switch.load(config)",
+      "    switch.comit()",
+      "",
+      "def test_deploy():",
+      "    switch = Mock()",
+      "    deploy(switch, \"vlan 100\")"
+     ],
+     "question": "What do you ask for?",
+     "options": [
+      {
+       "text": "Build the mock from the real Switch class, and check that the config was loaded and committed. Add a test for a commit that fails.",
+       "points": 6,
+       "why": "Best. The mock now rejects methods that don’t exist, and the test checks the result."
+      },
+      {
+       "text": "Correct the spelling, and merge it.",
+       "points": 1,
+       "why": "Fixes this mistake. The test would still pass if the line was removed altogether."
+      },
+      {
+       "text": "Raise the coverage target to 100%.",
+       "points": 0,
+       "why": "Both lines of this function are already covered, and it still fails."
+      },
+      {
+       "text": "Remove the mocks, and only test on real switches.",
+       "points": 2,
+       "why": "It would find this. But the tests would be slow, and it’s hard to make a real switch fail when you want it to."
+      }
+     ],
+     "reasonQuestion": "Why did the test pass?",
+     "reasons": [
+      {
+       "text": "A plain Mock accepts any method name, and the test never checks what happened. It only shows that the code ran.",
+       "points": 4,
+       "why": "Right. Coverage counts the lines that ran, not the results that were checked."
+      },
+      {
+       "text": "The coverage tool made a mistake.",
+       "points": 0,
+       "why": "It did its job. The lines did run."
+      },
+      {
+       "text": "Mocks always hide mistakes, so they shouldn’t be used.",
+       "points": 1,
+       "why": "This one did. A mock built from the real class would have found it."
+      },
+      {
+       "text": "The other 8% of the code has the mistake.",
+       "points": 0,
+       "why": "The mistake is on a line that the test ran."
+      }
+     ],
+     "answer": {
+      "text": "When you review a test, ask: what would have to break for this to fail? Here, the answer is almost nothing. create_autospec builds a mock from the real class, so it rejects a method that doesn’t exist. We ran both tests. The first passed, and the second failed with “Mock object has no attribute 'comit'”. Coverage is still useful for finding code that has no tests at all. Just don’t use it as proof that the tests are good.",
+      "codeTitle": "A test that can fail",
+      "code": [
+       "def test_deploy():",
+       "    switch = create_autospec(Switch, instance=True)",
+       "    deploy(switch, \"vlan 100\")",
+       "",
+       "    switch.load.assert_called_once_with(\"vlan 100\")",
+       "    switch.commit.assert_called_once_with()"
+      ]
+     }
+    },
+    {
+     "title": "What will the log tell you at 3 AM?",
+     "situation": "A nightly job changes 400 switches. If it fails, the engineer on call has only the log to work with. You’re reviewing the log messages. Each one is written when the event happens.",
+     "question": "Select every line that you’d change.",
+     "payload": [
+      {
+       "code": "log.info(\"run %s: started, %d switches\", run_id, len(switches))",
+       "ok": "Good. It says which run this is, and how much there is to do."
+      },
+      {
+       "code": "log.info(\"run %s: %s committed\", run_id, switch.name)",
+       "ok": "Good. You can see which switches have been changed."
+      },
+      {
+       "code": "log.error(\"Something went wrong\")",
+       "issue": "Which switch, which step and which error? Nobody can act on this."
+      },
+      {
+       "code": "log.debug(\"login %s / %s\", user, password)",
+       "issue": "The password is now in the log, and in every copy of it. Never log secrets, at any level."
+      },
+      {
+       "code": "print(\"failed:\", switch.name)",
+       "issue": "It has no time, no level and no reason. Depending on how the job runs, it may not reach the log at all."
+      },
+      {
+       "code": "log.exception(\"run %s: %s commit failed\", run_id, switch.name)",
+       "ok": "Good. Used inside an except block, it adds the full error and where it happened."
+      },
+      {
+       "code": "log.info(\"run %s: finished\", run_id)",
+       "issue": "Finished how? Say how many switches were changed, how many failed and how many are unknown."
+      }
+     ],
+     "answer": {
+      "text": "A good message answers four questions: which run, which device, which step and what happened. Read the log as if you were on call and had never seen the code. Could you tell which switches were changed, and which to check first? Use the levels properly as well. If normal events are logged as errors, people stop looking at errors. And treat logs as something that other people will read, because they often leave the server: no passwords, keys or full configs."
+     }
+    }
+   ]
+  },
+  {
    "id": "netconf-rollout",
    "track": "Automation design",
    "topic": "Scaling network automation",
