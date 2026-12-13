@@ -2682,6 +2682,141 @@ footer.wrap{padding-block:20px 40px;color:var(--mut);font-size:14px}
      }
     },
     {
+     "title": "Has the whole image arrived?",
+     "situation": "The copy tool reports 1,200 successes. Before anybody approves a wave, you want proof that every router holds a complete, undamaged copy of the image. You look at three of them first.",
+     "codeTitle": "What three routers report",
+     "code": [
+      "router      copy tool   size            SHA-512 starts with",
+      "pe-man-01   success     2,000,000,000   9f2c71ab",
+      "pe-she-01   success     2,000,000,000   9f2c71ab",
+      "pe-gla-01   success     2,000,000,000   41d07e3c",
+      "",
+      "The vendor’s website says 9f2c71ab"
+     ],
+     "question": "How do you prove it for all 1,200?",
+     "options": [
+      {
+       "text": "Have each router calculate the hash of its own copy, and compare it with the one the vendor published. Block activation until they match.",
+       "points": 6,
+       "why": "Best. It checks every byte where the file will be used, against a value that didn’t come from your own network."
+      },
+      {
+       "text": "Have each router calculate the hash of its own copy, and compare it with the one for the file on your file server.",
+       "points": 3,
+       "why": "Proves that the copy worked. But if the server’s file is damaged or has been changed, all 1,200 routers will match it."
+      },
+      {
+       "text": "Compare the size of the file on each router with the size of the original.",
+       "points": 2,
+       "why": "Finds a copy that stopped early. But pe-gla-01 has exactly the right size and the wrong contents."
+      },
+      {
+       "text": "Trust the copy tool, because it reports an error when a transfer fails.",
+       "points": 1,
+       "why": "It reported success for pe-gla-01 too. It knows that the transfer ended, not what’s now on the disk."
+      },
+      {
+       "text": "Let the installer find any bad images, because it checks them before it uses them.",
+       "points": 1,
+       "why": "Many installers do check, and that’s a good second barrier. But you’d find out during the change window."
+      }
+     ],
+     "reasonQuestion": "Why?",
+     "reasons": [
+      {
+       "text": "A hash depends on every byte, so any damage changes it. A finished copy, or the right size, only shows how much arrived.",
+       "points": 4,
+       "why": "Right. And it has to be compared with a value you trust."
+      },
+      {
+       "text": "SSH already protects the data on its way, so the file can’t be damaged.",
+       "points": 0,
+       "why": "It protects the data in transit. It can’t help if the source file was wrong, or if the disk failed to store it properly."
+      },
+      {
+       "text": "An MD5 match proves that nobody has tampered with the image.",
+       "points": 1,
+       "why": "MD5 is fine for finding accidental damage. But files can be made to share an MD5 hash, so use SHA-256 or SHA-512, and the vendor’s signature."
+      },
+      {
+       "text": "Checking a hash is quicker than checking the size.",
+       "points": 0,
+       "why": "It’s slower, because the router has to read the whole file. It’s worth the wait."
+      }
+     ],
+     "answer": {
+      "text": "Download the image and its published hash from the vendor, and check the file before it goes on your server. After each copy, have the router calculate the hash of the file on its own disk, and compare the whole value, not just the start. Record the result for each router, with the time and the file name, and make a match one of the conditions for approving a wave. If it doesn’t match, delete the file, copy it again and check again. If the same router fails twice, look at its disk. Calculating a hash reads the whole file, so limit how many routers do it at once, and watch the CPU on the weakest ones. If a router has two Routing Engines, check both copies. A hash shows that the file is the one the vendor published. The vendor’s signature, checked by the router, shows who made it, so leave that check turned on."
+     }
+    },
+    {
+     "title": "NETCONF, gNOI or CLI?",
+     "situation": "The estate is a mix of Juniper, Cisco, Nokia and Arista. Every router has to report the hash of its image, and a tool has to compare the results. You could ask for it with NETCONF, with gNOI, which is a set of gRPC services for operating network devices, or with CLI commands.",
+     "question": "Which do you build the check on?",
+     "options": [
+      {
+       "text": "NETCONF wherever the vendor has an operation for it, with a small adapter for each vendor. Use another method only for devices that don’t have one.",
+       "points": 6,
+       "why": "Best for this estate. Most of the results are structured, and the tool sees the same answer whichever device it came from."
+      },
+      {
+       "text": "gNOI for the devices that support the services you need, and NETCONF for the others.",
+       "points": 4,
+       "why": "A reasonable design, and it may win as support grows. Today it gives you two main methods to build, secure and test."
+      },
+      {
+       "text": "gNOI for everything, because it was designed for this job and works the same way on every vendor.",
+       "points": 3,
+       "why": "It was, and its file transfer has a hash built in. But not every device supports every service. Cisco’s IOS XE guide, for example, lists OS installation but not the file service."
+      },
+      {
+       "text": "CLI for everything, because every device has one and it always has a command for this.",
+       "points": 2,
+       "why": "It will work, and it’s a useful fallback. But the commands and their output differ by vendor, and can change with a new release."
+      },
+      {
+       "text": "NETCONF for everything, with one standard request that asks any device for the hash of a file.",
+       "points": 2,
+       "why": "Right protocol, but that request doesn’t exist. NETCONF standardises how you ask. Each vendor decides what you can ask for."
+      }
+     ],
+     "reasonQuestion": "Why?",
+     "reasons": [
+      {
+       "text": "You want structured results from as many devices as possible, and a plan for the ones that can’t give them.",
+       "points": 4,
+       "why": "Right. Choose by what your devices support today, then hide the differences behind an adapter."
+      },
+      {
+       "text": "NETCONF is a standard, so every vendor’s operations are the same.",
+       "points": 0,
+       "why": "The protocol is standard. The operations for checking a file have different names, options and results."
+      },
+      {
+       "text": "gNOI is the newest, so it will have the best support.",
+       "points": 0,
+       "why": "Newer often means less support. Check each platform and release."
+      },
+      {
+       "text": "CLI output is made for people to read, so a small change in the text can break the tool.",
+       "points": 2,
+       "why": "True, and a good reason to put CLI last. But it doesn’t help you choose between the other two."
+      }
+     ],
+     "answer": {
+      "text": "Use NETCONF first, and CLI last. Junos, Cisco IOS XE and Nokia SR OS all publish an operation for checking a file, so write one adapter for each, and have them all return the same thing: router, file, hash type, hash and time. We didn’t find an equivalent in the models for Cisco IOS XR or Arista EOS, so those need a command, sent in a way that gives the cleanest output. Arista’s eAPI is one example. The hash types differ too. Junos offers SHA-256 and IOS XE offers SHA-512, so keep both for each image. Treat “no answer” as a failure, never as a pass. gNOI is worth testing on each release. Its file transfer ends with a hash, and its OS install has the device validate the image before it’s activated. Where it’s fully supported, it could replace both the copy and the check.",
+      "codeTitle": "What each vendor’s published models offer",
+      "code": [
+       "Junos          get-checksum-information    MD5, SHA-1, SHA-256",
+       "Cisco IOS XE   verify                      MD5, SHA-512",
+       "Nokia SR OS    file checksum               MD5, SHA-256",
+       "Cisco IOS XR   none found, use CLI         show md5 file",
+       "Arista EOS     none found, use a command   verify /sha512",
+       "",
+       "On IOS XE, the result arrives later, as a NETCONF notification."
+      ]
+     }
+    },
+    {
      "title": "Would you approve this wave?",
      "situation": "The next wave is waiting for your approval. The target is release 7.4, which can only be installed from 7.1 or later, and needs 4 GB of free space. The pre-checks finished a minute ago.",
      "codeTitle": "What each column means",
