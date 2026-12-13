@@ -1583,6 +1583,162 @@ footer.wrap{padding-block:20px 40px;color:var(--mut);font-size:14px}
      }
     },
     {
+     "title": "240 ports checked, 240 passed",
+     "situation": "The security team wants proof that BPDU guard is turned on for all 240 customer ports. A colleague has written a script that reads each port over NETCONF and converts the reply with xmltodict, a common Python library. It ran without errors and every port passed. Before you send the report, you look at the script and one of the replies.",
+     "codeTitle": "The script, its output, and the reply from Ethernet1/5",
+     "code": [
+      "for reply in replies:",
+      "    port = xmltodict.parse(reply)[\"interface\"]",
+      "    if port[\"bpdu-guard\"]:",
+      "        passed += 1",
+      "",
+      "240 checked, 240 passed",
+      "",
+      "\u003cinterface>",
+      "  \u003cname>Ethernet1/5\u003c/name>",
+      "  \u003cbpdu-guard>false\u003c/bpdu-guard>",
+      "\u003c/interface>"
+     ],
+     "question": "Do you send the report?",
+     "options": [
+      {
+       "text": "No. The script counts a port as passed whether its reply says true or false, so the report proves nothing.",
+       "points": 6,
+       "why": "Best. Ethernet1/5 has BPDU guard turned off, and it was counted as a pass."
+      },
+      {
+       "text": "No. Handle ports that don’t return the setting first, because one of those would stop the script.",
+       "points": 2,
+       "why": "A fair point, but that failure is loud: the script stops and you’d know. The fault here is silent."
+      },
+      {
+       "text": "Yes, but schedule the script to run every night, so that any port that changes later is picked up.",
+       "points": 0,
+       "why": "It would report 240 passes every night, even if somebody turned BPDU guard off everywhere."
+      },
+      {
+       "text": "Yes. The values came straight from the devices, the script ran without errors, and the check is easy to read.",
+       "points": 0,
+       "why": "All true, and the report is still wrong. Look again at the reply from Ethernet1/5."
+      }
+     ],
+     "reasonQuestion": "Why?",
+     "reasons": [
+      {
+       "text": "The script receives the word “false”, not the value False. Python treats any text that isn’t empty as true.",
+       "points": 4,
+       "why": "Right. The YANG says boolean, but that type was lost when the XML became a dictionary."
+      },
+      {
+       "text": "The leaf is a boolean in the YANG, so the script receives a boolean too.",
+       "points": 0,
+       "why": "The YANG describes the data on the device. XML carries it as text, and xmltodict never sees the YANG."
+      },
+      {
+       "text": "An “if” on a true or false setting is safe, because a wrong type would raise an error.",
+       "points": 0,
+       "why": "Python raises no error here. It accepts any value in an “if”, and decides for itself whether it counts as true."
+      },
+      {
+       "text": "One script isn’t enough evidence for an audit, so the result needs a second source.",
+       "points": 1,
+       "why": "A second source would be useful, but it doesn’t explain why this script is wrong."
+      }
+     ],
+     "answer": {
+      "text": "Don’t send it. The only thing this check proves is that each port returned some text. When we ran it on 240 replies, three of them “false”, it still reported 240 passes. Load each reply through a class generated from the YANG, so that “false” becomes False, and a missing or empty setting is an error if the model makes it mandatory. Then compare with “is True”, which text can never satisfy, so a lost type causes failures instead of passes. Above all, test every check with a port you know is wrong. A check that has never failed hasn’t been tested.",
+      "codeTitle": "The same replies, with the type restored",
+      "code": [
+       "for reply in replies:",
+       "    data = xmltodict.parse(reply)",
+       "    port = Model.model_validate(data).interface",
+       "    if port.bpdu_guard is True:",
+       "        passed += 1",
+       "",
+       "240 checked, 237 passed"
+      ]
+     }
+    },
+    {
+     "title": "Guessing types from text",
+     "situation": "You read a port’s config over NETCONF and need to load it into Python classes generated from your YANG. The classes take a dictionary, so you convert the XML with xmltodict. It returns every value as text: enabled is \"false\" and description is \"0012\". A colleague wants to add a helper that guesses the types: true and false become booleans, and anything that looks like a number becomes one.",
+     "codeTitle": "What each step returns, and the type in the YANG",
+     "code": [
+      "field         xmltodict   helper    YANG type",
+      "description   \"0012\"      12        string",
+      "version       \"17.10\"     17.1      string",
+      "enabled       \"false\"     False     boolean",
+      "mtu           \"9000\"      9000      uint16"
+     ],
+     "question": "Where should the conversion rules come from?",
+     "options": [
+      {
+       "text": "From the YANG. Leave the values as text, and let the generated classes convert each field to the type the schema gives it.",
+       "points": 6,
+       "why": "Best. The rules live in one place, and change when the model changes."
+      },
+      {
+       "text": "From a table in the adapter that lists each field and its type, written and reviewed by your team.",
+       "points": 4,
+       "why": "Safe, because nothing is guessed. But it’s a second copy of the schema, and somebody has to keep the two in step."
+      },
+      {
+       "text": "From the helper, with a list of exceptions for fields such as description and version.",
+       "points": 2,
+       "why": "Fixes the two fields you know about. The next field that looks like a number will be damaged before anybody adds it to the list."
+      },
+      {
+       "text": "From nowhere. Keep every value as text all the way through, so that nothing can be changed by mistake.",
+       "points": 1,
+       "why": "Nothing is lost, but nothing is checked either. In Python any non-empty text counts as true, so “if enabled” treats \"false\" as yes."
+      },
+      {
+       "text": "From a YAML parser. Pass each value through it, because YAML already knows how to recognise types.",
+       "points": 0,
+       "why": "It’s still guessing, with stranger results. When we tried PyYAML, 0012 became 10, because it was read as octal, and a description of “no” became False."
+      }
+     ],
+     "reasonQuestion": "Why is guessing from the text dangerous?",
+     "reasons": [
+      {
+       "text": "Text doesn’t say what type it is. “0012” could be a number or a label, and only the schema knows which. Once it becomes 12, the zeros are gone.",
+       "points": 4,
+       "why": "Right. The helper looks at the characters, but the meaning belongs to the field."
+      },
+      {
+       "text": "It’s only a risk if you don’t validate, because the model will reject any wrong guess.",
+       "points": 1,
+       "why": "Partly true: our generated class rejected 12 as a description. But the original value has already gone, and a class set to turn numbers into text would accept it as “12”."
+      },
+      {
+       "text": "xmltodict should have returned the right types, so the library is at fault.",
+       "points": 0,
+       "why": "XML carries text, and xmltodict never sees your YANG. Returning the text unchanged is the safe thing to do."
+      },
+      {
+       "text": "Checking the type of every value would make the adapter too slow.",
+       "points": 0,
+       "why": "Speed isn’t the problem. A fast wrong answer is still wrong."
+      }
+     ],
+     "answer": {
+      "text": "Let the adapter change the structure, and let the schema decide the types. Given the text, our generated classes turned “false” into False and “9000” into 9000, and left “0012” alone. Structure still needs care, and the schema has that answer too: xmltodict returns a single VLAN as one value but two VLANs as a list, so use force_list for every YANG list and leaf-list. It also adds the namespace as an “@xmlns” entry, which strict classes reject. Setting xml_attribs=False removes it, but then a wrong namespace goes unnoticed. Pydantic is also more relaxed than YANG: it accepts “True” and “yes” as booleans. So check the original XML against the YANG first. Or use a YANG-aware parser such as yangson, which reads the XML and converts it using the schema in one step. Finally, test with awkward values: 0012, 17.10, “no”, one VLAN and two VLANs.",
+      "codeTitle": "The adapter handles structure, and the classes handle types",
+      "code": [
+       "# First check the original XML against the YANG",
+       "data = xmltodict.parse(xml, xml_attribs=False,",
+       "                       force_list=(\"interface\", \"vlan\"))",
+       "model = Model.model_validate(data)",
+       "",
+       "description   \"0012\"",
+       "version       \"17.10\"",
+       "enabled       False",
+       "mtu           9000",
+       "vlan          [110]"
+      ]
+     }
+    },
+    {
      "title": "Three vendors, two units for ARP timeout",
      "situation": "Tenants can ask for a lower ARP timeout. Two of the vendors take the value in seconds and the third takes whole minutes. A tenant asks for 90 seconds, and their network spans all three vendors.",
      "question": "What do you do?",
