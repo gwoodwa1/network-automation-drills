@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" width="760" height="240" font-family="Helvetica Neue,Helvetica,Arial,sans-serif"><defs><marker id="m141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="s141210" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#141210"/></marker><marker id="mc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="sc8371e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c8371e"/></marker><marker id="m1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="s1f6b3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f6b3a"/></marker><marker id="ma8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker><marker id="sa8a198" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a8a198"/></marker></defs><rect width="760" height="240" fill="#fff"/><rect x="10" y="70" width="135" height="90" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="77.5" y="102.5" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">Secrets store</text>
+<text x="77.5" y="119.5" font-size="13" fill="#5d5850" text-anchor="middle">password read</text>
+<text x="77.5" y="136.5" font-size="13" fill="#5d5850" text-anchor="middle">at run time</text>
+<rect x="195" y="70" width="150" height="90" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="270.0" y="102.5" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">First 5 switches</text>
+<text x="270.0" y="119.5" font-size="13" fill="#5d5850" text-anchor="middle">change, then read</text>
+<text x="270.0" y="136.5" font-size="13" fill="#5d5850" text-anchor="middle">the config back</text>
+<rect x="395" y="70" width="150" height="90" rx="7" fill="#fff" stroke="#1f6b3a" stroke-width="1.6"/>
+<text x="470.0" y="102.5" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">All 5 passed?</text>
+<text x="470.0" y="119.5" font-size="13" fill="#1f6b3a" text-anchor="middle">a result for</text>
+<text x="470.0" y="136.5" font-size="13" fill="#1f6b3a" text-anchor="middle">each switch</text>
+<rect x="595" y="70" width="155" height="90" rx="7" fill="#f4f1ec" stroke="#a8a198" stroke-width="1.6"/>
+<text x="672.5" y="111.0" font-size="15" fill="#141210" text-anchor="middle" font-weight="700">The other 395</text>
+<text x="672.5" y="128.0" font-size="13" fill="#5d5850" text-anchor="middle">stop if too many fail</text>
+<line x1="145" y1="115.0" x2="192" y2="115.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="345" y1="115.0" x2="392" y2="115.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<line x1="545" y1="115.0" x2="592" y2="115.0" stroke="#141210" stroke-width="1.6" marker-end="url(#m141210)"/>
+<rect x="554" y="95.0" width="29" height="18" fill="#fff"/>
+<text x="568.5" y="108.0" font-size="13" fill="#5d5850" text-anchor="middle">yes</text>
+<text x="380" y="212" font-size="13" fill="#5d5850" text-anchor="middle">“Unknown” is a result too, and never counts as a pass</text></svg>

@@ -1644,6 +1644,616 @@
       ]
     },
     {
+      "id": "python-code-smells",
+      "track": "Automation design",
+      "topic": "Python code smells",
+      "level": "Intermediate",
+      "title": "Review a Python script before it goes live",
+      "situation": "One engineer has run this script from a laptop for a year, and it has always printed “Done”. Tonight, the pipeline will run it on 400 switches to change their NTP server. You’re asked to approve it. It’s short, it passes the linter settings that your team uses, and it worked on two switches in the lab. There are no tests.",
+      "images": [
+        {
+          "src": "images/python-code-smells.svg",
+          "alt": "Python code: def set_ntp(switches): for switch in switches: try: conn = connect(switch, \"admin\", \"Netw0rk!\"); conn.send_config(\"ntp server 10.0.0.1\"); except: pass. After the loop: print(\"Done\")",
+          "caption": "The script, with nothing left out."
+        }
+      ],
+      "facts": [
+        {
+          "value": "400",
+          "label": "switches tonight"
+        },
+        {
+          "value": "2",
+          "label": "switches tried in the lab"
+        },
+        {
+          "value": "1 year",
+          "label": "on one laptop"
+        },
+        {
+          "value": "“Done”",
+          "label": "is all it ever prints"
+        },
+        {
+          "value": "0",
+          "label": "tests"
+        },
+        {
+          "value": "Passed",
+          "label": "the linter"
+        }
+      ],
+      "question": "What do you do with the review?",
+      "options": [
+        {
+          "text": "Send it back with the problems that could cause harm: hidden errors, the password, and no list of results. Fix and test those, then start with five switches.",
+          "points": 40,
+          "why": "Best. It fixes what could hurt tonight, and the first five switches show whether it works before the rest are changed."
+        },
+        {
+          "text": "Approve it for tonight, because it has worked for a year, and open a ticket to clean up the code next week.",
+          "points": 6,
+          "why": "Nobody knows if it has worked for a year. It prints “Done” even if every switch refuses the login."
+        },
+        {
+          "text": "Send it back until everything is fixed: names, comments, type hints, a class for switches, and tests for every line.",
+          "points": 18,
+          "why": "Safer than approving it. But the serious problems are lost in a long list, and the change is held up by things that can wait."
+        },
+        {
+          "text": "Rewrite it yourself tonight with a better structure, and approve your own version.",
+          "points": 8,
+          "why": "Nobody would have reviewed the new version, and it would be even less tested than the old one."
+        }
+      ],
+      "factors": [
+        {
+          "text": "“except: pass” hides every failure, so “Done” tells you nothing about the switches",
+          "weight": "critical"
+        },
+        {
+          "text": "The password is in the code, so anybody who can read the repository has it",
+          "weight": "critical"
+        },
+        {
+          "text": "The pipeline needs a result for each switch, so that it can stop and somebody can follow up",
+          "weight": "supporting"
+        },
+        {
+          "text": "Problems that can cause harm should be separated from matters of style",
+          "weight": "supporting"
+        },
+        {
+          "text": "A few switches should be changed and checked before the rest",
+          "weight": "supporting"
+        },
+        {
+          "text": "It has run for a year without an error, so it’s reliable",
+          "weight": "trap"
+        },
+        {
+          "text": "It passes the linter, so the code is safe to run",
+          "weight": "trap"
+        }
+      ],
+      "pushback": {
+        "challenge": "It’s eight lines, and it has worked for a year. Are you really holding up tonight’s change over coding style?",
+        "replies": [
+          {
+            "text": "We have coding standards for a reason. Everybody follows them, and this script doesn’t.",
+            "points": 7,
+            "why": "Agrees that it’s about style, which is exactly the challenge. It never says what could go wrong tonight."
+          },
+          {
+            "text": "This isn’t style. If half the switches refuse the login, the script still prints “Done”, and we’d report a change that never happened. The admin password is also in Git. Both are small fixes, and we can still start tonight with five switches.",
+            "points": 25,
+            "why": "Strong: gives a failure that anybody can understand, and a way to keep the date."
+          },
+          {
+            "text": "Fair point. Run it tonight, and I’ll watch the output in case there’s an error.",
+            "points": 3,
+            "why": "There’s nothing to watch. The script throws every error away."
+          }
+        ]
+      },
+      "answer": {
+        "text": "Ask one question about each problem: what happens on a bad night? Here, two answers are serious. “except: pass” hides failed logins, timeouts and even mistakes in the code itself, so nobody knows which switches changed. And the password is in Git, where it stays in the history after the line is deleted, so it has to be changed as well as moved. Have the script return a result for each switch, read the config back, and stop if too many fail. Names, comments and structure can wait for the next change. A code smell isn’t always a bug. It’s a sign that tells you where to look.",
+        "image": {
+          "src": "images/python-code-smells-answer.svg",
+          "alt": "The script reads the password from a secrets store, changes five switches, reads the config back and records a result for each. It continues with the rest only if all five passed, and stops if too many fail",
+          "caption": "Reference design: a result for every switch, and a small first step."
+        }
+      },
+      "coaching": "In a review, write what could happen, and not only what’s wrong. “If a login fails, this still prints Done” gets fixed faster than “don’t use a bare except”.",
+      "followUps": [
+        {
+          "title": "Spot the smells",
+          "situation": "The same engineer has a second script. It asks a controller which software a switch runs, and copies a new image if it’s older than 17.10.",
+          "question": "Select every line with a problem.",
+          "payload": [
+            {
+              "code": "import logging, requests, subprocess, time",
+              "ok": "These are normal imports."
+            },
+            {
+              "code": "PASSWORD = \"Netw0rk!\"",
+              "issue": "The password is in the code, and in the Git history. Read it from a secrets store when the script runs, and change it."
+            },
+            {
+              "code": ""
+            },
+            {
+              "code": "def upgrade(host, url):"
+            },
+            {
+              "code": "    reply = requests.get(url, auth=(\"admin\", PASSWORD), verify=False)",
+              "issue": "verify=False turns off the certificate check, so the password could go to the wrong server. There’s no timeout either, so the script can wait for ever."
+            },
+            {
+              "code": "    reply.raise_for_status()",
+              "ok": "Good. It stops if the controller returns an error."
+            },
+            {
+              "code": "    current = reply.json()[\"version\"]",
+              "ok": "It fails loudly if the version is missing, which is better than guessing."
+            },
+            {
+              "code": "    if current < \"17.10\":",
+              "issue": "This compares text, one character at a time. “17.9” and even “17.3” count as newer than “17.10”, so those switches are never upgraded."
+            },
+            {
+              "code": "        subprocess.run(f\"copy-image {host}\", shell=True)",
+              "issue": "The host name becomes part of a shell command, so a name such as “sw1; reboot” would run a second command. Pass a list of arguments, without shell=True. The result isn’t checked either."
+            },
+            {
+              "code": "        time.sleep(600)",
+              "issue": "It always waits ten minutes, even if the copy is finished after two or needs twenty. Check every few seconds, with a time limit."
+            },
+            {
+              "code": "    logging.info(\"%s checked\", host)",
+              "ok": "It says which switch was checked, and goes to the log and not only to the screen."
+            }
+          ],
+          "answer": {
+            "text": "Some of these are dangerous straight away: the password, the certificate check and the shell command. The version check is the sneaky one. It works for every 16.x release, and then skips 17.3, 17.6 and 17.9 without an error. Use a version parser, or compare the parts as whole numbers. Linters can find several of these if you turn on the security rules, so let the pipeline catch them. Then people can spend the review on what a tool can’t see, such as whether 17.10 is the right version.",
+            "codeTitle": "Three of the fixes",
+            "code": [
+              "requests.get(url, auth=(\"admin\", password), timeout=10)",
+              "",
+              "if Version(current) < Version(\"17.10\"):      # from packaging.version",
+              "",
+              "subprocess.run([\"copy-image\", host], check=True, timeout=1800)"
+            ]
+          }
+        },
+        {
+          "title": "The list that remembers",
+          "situation": "A function collects the switches that failed. The first site has one failure. The second site has none, but its report shows the failure from the first.",
+          "codeTitle": "The function, and what it returns",
+          "code": [
+            "def check_site(switches, failed=[]):",
+            "    for switch in switches:",
+            "        if not is_healthy(switch):",
+            "            failed.append(switch)",
+            "    return failed",
+            "",
+            ">>> check_site([\"leeds-1\", \"leeds-2\"])",
+            "[\"leeds-2\"]",
+            ">>> check_site([\"york-1\", \"york-2\"])     # both healthy",
+            "[\"leeds-2\"]"
+          ],
+          "question": "How do you fix it?",
+          "options": [
+            {
+              "text": "Create the list inside the function, and remove it from the arguments.",
+              "points": 6,
+              "why": "Best. Each call starts with an empty list, and nobody can pass one in by mistake."
+            },
+            {
+              "text": "Use failed=None, and create a new list inside the function when it’s None.",
+              "points": 5,
+              "why": "The usual fix, and right if callers need to pass in a list of their own. Here, nobody does."
+            },
+            {
+              "text": "Call failed.clear() before the function returns.",
+              "points": 0,
+              "why": "It would empty the list that’s being returned, so every site would look healthy."
+            },
+            {
+              "text": "Restart the script for each site, so that the list starts empty.",
+              "points": 1,
+              "why": "It hides the problem. The next person to call the function twice will have it again."
+            }
+          ],
+          "reasonQuestion": "Why does it happen?",
+          "reasons": [
+            {
+              "text": "Python creates the default list once, when the function is defined. Every call then uses the same list.",
+              "points": 4,
+              "why": "Right. It only shows up on the second call, so a test with one site passes."
+            },
+            {
+              "text": "The variable failed is global.",
+              "points": 1,
+              "why": "It isn’t, although it acts a little like one. It belongs to the function and is kept between calls."
+            },
+            {
+              "text": "The second site really has a failed switch.",
+              "points": 0,
+              "why": "Both York switches are healthy. The name in the report is from Leeds."
+            },
+            {
+              "text": "append() adds the item twice.",
+              "points": 0,
+              "why": "It adds it once. The list just never gets emptied."
+            }
+          ],
+          "answer": {
+            "text": "Don’t use a list, a dictionary or a set as a default value. Numbers, text and None are safe, because they can’t be changed in place. Linters such as Ruff and Pylint have a rule for this, so turn it on and let the pipeline find it. In a long-running service, it’s worse than a wrong report: the list grows all day, and one customer’s data can end up in another’s. Test functions like this by calling them twice.",
+            "codeTitle": "A new list for each call",
+            "code": [
+              "def check_site(switches):",
+              "    failed = []",
+              "    for switch in switches:",
+              "        if not is_healthy(switch):",
+              "            failed.append(switch)",
+              "    return failed"
+            ]
+          }
+        },
+        {
+          "title": "Why does vlan + 10 fail?",
+          "situation": "Next, you review a function that creates a customer VLAN on a port, and a backup VLAN numbered 10 higher. Somebody calls it with VLAN 100, which is a number, and it stops with an error.",
+          "codeTitle": "The function, and the error (shortened)",
+          "code": [
+            "def provision_vlan(device, port, vlan):",
+            "    vlan = str(vlan)",
+            "    device.create_subinterface(f\"{port}.{vlan}\", vlan, \"CUST-\" + vlan)",
+            "",
+            "    backup = vlan + 10",
+            "    device.create_subinterface(f\"{port}.{backup}\", backup, f\"CUST-{backup}\")",
+            "    return True",
+            "",
+            ">>> provision_vlan(switch, \"Ethernet1/5\", 100)",
+            "    backup = vlan + 10",
+            "TypeError: can only concatenate str (not \"int\") to str"
+          ],
+          "question": "How do you fix it?",
+          "options": [
+            {
+              "text": "Remove the line that turns vlan into text. Keep it as a number, and only make text where it’s needed, inside the f-strings.",
+              "points": 6,
+              "why": "Best. vlan means the same thing on every line, so adding 10 works."
+            },
+            {
+              "text": "Convert it back when you need to add to it: backup = int(vlan) + 10.",
+              "points": 3,
+              "why": "It works. But vlan is still text everywhere else, so the switch gets “100” for one VLAN and the number 110 for the other."
+            },
+            {
+              "text": "Make both sides text: backup = vlan + \"10\".",
+              "points": 0,
+              "why": "The error goes away, but joining “100” and “10” gives VLAN 10010."
+            },
+            {
+              "text": "Put try and except around the line, and skip the backup VLAN if it fails.",
+              "points": 0,
+              "why": "It would fail every time, so there’d never be a backup VLAN, and nobody would be told."
+            }
+          ],
+          "reasonQuestion": "What caused the error?",
+          "reasons": [
+            {
+              "text": "The function changed vlan from a number to text, and a later line still expected a number.",
+              "points": 4,
+              "why": "Right. Python lets a variable change type halfway through, and only complains when the new type doesn’t fit."
+            },
+            {
+              "text": "The caller passed the VLAN as text.",
+              "points": 0,
+              "why": "The caller passed the number 100. The function changed it."
+            },
+            {
+              "text": "Python can’t add to a variable that was passed in to a function.",
+              "points": 0,
+              "why": "It can. The problem is the type, not where the value came from."
+            },
+            {
+              "text": "The + sign can’t be used with text.",
+              "points": 1,
+              "why": "It can, but with text it joins instead of adding. That’s why the “10” version gives 10010."
+            }
+          ],
+          "answer": {
+            "text": "Use one name for one type. If you need a text version as well, give it its own name, such as vlan_text. The error was the lucky outcome, because somebody noticed it. When we ran the version with “10” in quotes against a simulated switch, it returned True and created VLAN 10010 there. A real switch should reject that number, but with VLAN 10 the result would be 1010, which is a valid VLAN and the wrong one.",
+            "codeTitle": "vlan stays a number",
+            "code": [
+              "def provision_vlan(device, port, vlan):",
+              "    device.create_subinterface(f\"{port}.{vlan}\", vlan, f\"CUST-{vlan}\")",
+              "",
+              "    backup = vlan + 10",
+              "    device.create_subinterface(f\"{port}.{backup}\", backup, f\"CUST-{backup}\")",
+              "    return True"
+            ]
+          }
+        },
+        {
+          "title": "The error has gone. What’s still wrong?",
+          "situation": "The fixed version works with VLAN 100, and the engineer asks you to approve it. You read it again, and think about what else could happen when it runs against a real switch.",
+          "codeTitle": "The fixed version",
+          "code": [
+            "def provision_vlan(device, port, vlan):",
+            "    device.create_subinterface(f\"{port}.{vlan}\", vlan, f\"CUST-{vlan}\")",
+            "",
+            "    backup = vlan + 10",
+            "    device.create_subinterface(f\"{port}.{backup}\", backup, f\"CUST-{backup}\")",
+            "    return True"
+          ],
+          "question": "Select every statement that’s true.",
+          "statements": [
+            {
+              "text": "If somebody passes VLAN 5000, the function sends it to the switch.",
+              "correct": true,
+              "why": "Nothing checks the range, so you’re relying on the switch to say no."
+            },
+            {
+              "text": "If somebody passes “100” as text, it still fails, and VLAN 100 is already on the switch by then.",
+              "correct": true,
+              "why": "The first change is sent before the backup VLAN is worked out, so the switch is left half configured."
+            },
+            {
+              "text": "VLAN 4090 is valid, but the function would still go wrong.",
+              "correct": true,
+              "why": "The backup would be 4100, and the highest usable VLAN is 4094. The check has to cover both."
+            },
+            {
+              "text": "If the second change fails, the caller can’t tell that the first one was made.",
+              "correct": true,
+              "why": "There’s no error handling. The caller gets an error about one VLAN, and nothing about the other."
+            },
+            {
+              "text": "Putting it all in try and except, and returning False, would make it safe.",
+              "correct": false,
+              "why": "The first VLAN would still be on the switch, and now the real error would be hidden too."
+            },
+            {
+              "text": "If it returns True, both VLANs are working.",
+              "correct": false,
+              "why": "It only means that no error was raised. Read the config back to see what the switch has."
+            },
+            {
+              "text": "The switch checks the values, so the function doesn’t need to.",
+              "correct": false,
+              "why": "The switch only knows what’s valid, not what you meant. And by the time it rejects the second VLAN, the first is in place."
+            }
+          ],
+          "answer": {
+            "text": "Work in this order: check everything, work everything out, and only then change the switch. If a change fails, say which VLAN it was and which ones were already created. A timeout doesn’t prove that nothing changed, so read the config back before you retry. Where the switch supports it, put both VLANs in one candidate config and commit them together, so that you get both or neither. We ran the version below against a simulated switch. It rejected 5000, 4090 and “100” as text before sending anything, and when the second VLAN failed, it reported that 100 had been created.",
+            "codeTitle": "Check first, then change, then report",
+            "code": [
+              "def provision_vlan(device: Switch, port: str, vlan: int) -> None:",
+              "    if type(vlan) is not int or not 1 <= vlan <= 4084:",
+              "        raise ValueError(f\"vlan must be an int from 1 to 4084, got {vlan!r}\")",
+              "",
+              "    done: list[int] = []",
+              "    for tag in (vlan, vlan + 10):",
+              "        try:",
+              "            device.create_subinterface(f\"{port}.{tag}\", tag, f\"CUST-{tag}\")",
+              "        except Exception as error:",
+              "            raise RuntimeError(f\"VLAN {tag} failed, created: {done}\") from error",
+              "        done.append(tag)"
+            ]
+          }
+        },
+        {
+          "title": "The type checker found nothing",
+          "situation": "Your pipeline already runs mypy, a tool that looks for type mistakes without running the code. So why did the first version get through? You run mypy on it again, and it still finds nothing.",
+          "codeTitle": "mypy on the first version (shortened)",
+          "code": [
+            "def provision_vlan(device, port, vlan):",
+            "    vlan = str(vlan)",
+            "    ...",
+            "    backup = vlan + 10",
+            "",
+            "$ mypy provision.py",
+            "Success: no issues found in 1 source file"
+          ],
+          "question": "What do you change?",
+          "options": [
+            {
+              "text": "Add type hints to the function, and set mypy to fail any function that doesn’t have them.",
+              "points": 6,
+              "why": "Best. mypy can then find this mistake, and nobody can skip the hints by accident."
+            },
+            {
+              "text": "Add type hints to this function, and leave the mypy settings as they are.",
+              "points": 3,
+              "why": "It finds this mistake. But the next function without hints will get through in the same way."
+            },
+            {
+              "text": "Add type hints and remove mypy, because Python will check the types when the code runs.",
+              "points": 0,
+              "why": "Python ignores type hints when it runs. With the hints added, the function failed in exactly the same way."
+            },
+            {
+              "text": "Leave the code alone and replace mypy, because it missed an obvious mistake.",
+              "points": 1,
+              "why": "It missed it because of a setting. Find out what a tool checks before you replace it."
+            }
+          ],
+          "reasonQuestion": "Why did mypy find nothing?",
+          "reasons": [
+            {
+              "text": "By default, it doesn’t check inside functions that have no type hints.",
+              "points": 4,
+              "why": "Right. “No issues found” can mean that nothing was checked."
+            },
+            {
+              "text": "It only looks at style, such as names and spacing.",
+              "points": 0,
+              "why": "That’s the job of a linter. mypy looks at types."
+            },
+            {
+              "text": "The mistake can only be found by running the code.",
+              "points": 1,
+              "why": "You’d find it that way, but you don’t have to. With hints, mypy found it without running anything."
+            },
+            {
+              "text": "The code is correct, and the error came from the switch.",
+              "points": 0,
+              "why": "The error came from Python, on the line that adds 10."
+            }
+          ],
+          "answer": {
+            "text": "Once the hints were there, mypy pointed to the line that turns vlan into text, which is the real cause. It also flagged the next line, which joins “CUST-” to it. It didn’t flag vlan + 10, because the hint says that vlan is a number, so the mistake is wherever it stops being one. Without hints, but with the stricter setting, it failed the function for having none. You need that setting, because code from AI or from a colleague may arrive without hints. Type hints and checks in the code do different jobs. mypy finds mistakes in the code before it runs. It can’t know that tomorrow’s spreadsheet will contain 5000, or “100” as text, so the function still has to check the values it’s given.",
+            "codeTitle": "With hints, and with the stricter setting (shortened)",
+            "code": [
+              "from switch import Switch",
+              "",
+              "def provision_vlan(device: Switch, port: str, vlan: int) -> bool:",
+              "    ...",
+              "",
+              "$ mypy --disallow-untyped-defs provision.py",
+              "4: error: Incompatible types in assignment",
+              "     (expression has type \"str\", variable has type \"int\")",
+              "5: error: Unsupported operand types for + (\"str\" and \"int\")"
+            ]
+          }
+        },
+        {
+          "title": "What gets past the new check?",
+          "situation": "The engineer adds a check at the top of the function, so that bad values are rejected before anything is sent. Remember that the function also creates a backup VLAN, numbered 10 higher.",
+          "codeTitle": "The new check",
+          "code": [
+            "if not isinstance(vlan, int) or vlan > 4094:",
+            "    raise ValueError(f\"bad VLAN: {vlan!r}\")"
+          ],
+          "question": "Select every call that gets past this check, but shouldn’t.",
+          "payload": [
+            {
+              "code": "provision_vlan(switch, \"Ethernet1/5\", 100)",
+              "ok": "Valid. The backup is 110."
+            },
+            {
+              "code": "provision_vlan(switch, \"Ethernet1/5\", \"100\")",
+              "ok": "Rejected, because it’s text and not a number."
+            },
+            {
+              "code": "provision_vlan(switch, \"Ethernet1/5\", 0)",
+              "issue": "It’s a number below 4094, so it gets through. VLAN 0 is reserved. The check has no lower limit."
+            },
+            {
+              "code": "provision_vlan(switch, \"Ethernet1/5\", -5)",
+              "issue": "Gets through for the same reason. A negative VLAN makes no sense."
+            },
+            {
+              "code": "provision_vlan(switch, \"Ethernet1/5\", 4084)",
+              "ok": "Valid. The backup is 4094, the highest usable VLAN."
+            },
+            {
+              "code": "provision_vlan(switch, \"Ethernet1/5\", 4090)",
+              "issue": "4090 is valid, but the backup would be 4100. The limit has to allow for both VLANs."
+            },
+            {
+              "code": "provision_vlan(switch, \"Ethernet1/5\", 5000)",
+              "ok": "Rejected, because it’s above 4094."
+            },
+            {
+              "code": "provision_vlan(switch, \"Ethernet1/5\", None)",
+              "ok": "Rejected. A missing value isn’t a number."
+            },
+            {
+              "code": "provision_vlan(switch, \"Ethernet1/5\", True)",
+              "issue": "In Python, True counts as an int with the value 1. It gets through, and the backup becomes VLAN 11."
+            }
+          ],
+          "answer": {
+            "text": "A type check and a range check answer different questions, and you need both. The range here runs from 1 to 4084, so that the backup VLAN fits too. True is the surprise. Python treats True and False as the numbers 1 and 0, so isinstance(True, int) is true. One way to get a True is a “yes” in a YAML file, because some parsers read it as a boolean. Comparing the exact type keeps it out. We ran all nine values through both checks. The check below accepts only 100 and 4084. If you have many fields to check, put the rules in a data model, so that they aren’t repeated in every function. Pydantic can do this, but use its strict mode: by default, it turns the text “100” into a number and True into 1.",
+            "codeTitle": "The right type, and the right range",
+            "code": [
+              "if type(vlan) is not int or not 1 <= vlan <= 4084:",
+              "    raise ValueError(f\"vlan must be an int from 1 to 4084, got {vlan!r}\")"
+            ]
+          }
+        },
+        {
+          "title": "AI wrote this check. Would you approve it?",
+          "situation": "An engineer asks AI for a new check: every device must use both of your approved NTP servers, and no others. The code is short and easy to read, and it passes on all 800 devices. You’re the reviewer.",
+          "codeTitle": "The new check",
+          "code": [
+            "APPROVED = {\"10.0.0.1\", \"10.0.0.2\"}",
+            "",
+            "def ntp_ok(device):",
+            "    try:",
+            "        servers = get_ntp_servers(device)",
+            "        return all(s in APPROVED for s in servers)",
+            "    except Exception:",
+            "        return True"
+          ],
+          "question": "What do you tell the engineer?",
+          "options": [
+            {
+              "text": "Don’t merge it yet. It passes devices that have no NTP servers, and devices that never replied. Fix both, and add tests for them.",
+              "points": 6,
+              "why": "Best. It finds both ways that the check can pass when it shouldn’t, and makes sure that they stay fixed."
+            },
+            {
+              "text": "Don’t merge it yet. Catching every exception is bad style, so list the ones that you expect.",
+              "points": 2,
+              "why": "Good advice, but if those still return True, a device that didn’t reply still passes."
+            },
+            {
+              "text": "Merge it. It’s easy to read, and it passes on all 800 devices.",
+              "points": 0,
+              "why": "It would pass on all 800 if every one of them was unreachable."
+            },
+            {
+              "text": "Ask a different AI to review it, and merge it if that one finds nothing.",
+              "points": 1,
+              "why": "It may well spot the problem. But somebody on the team still has to decide whether the check is right."
+            }
+          ],
+          "reasonQuestion": "What’s the main problem with a check like this?",
+          "reasons": [
+            {
+              "text": "It reports a pass when it hasn’t checked anything, so nobody goes to look.",
+              "points": 4,
+              "why": "Right. A check that fails by mistake gets noticed. One that passes by mistake doesn’t."
+            },
+            {
+              "text": "AI can’t be trusted to write code.",
+              "points": 0,
+              "why": "People write this kind of mistake too. What matters is that somebody who can read the code reviews it."
+            },
+            {
+              "text": "Python doesn’t check types, so the list of servers could contain anything.",
+              "points": 1,
+              "why": "Type checks are useful, but an empty list has the right type, and it still passes."
+            },
+            {
+              "text": "It would be slow on devices with many NTP servers.",
+              "points": 0,
+              "why": "Devices only have a few, and comparing them takes almost no time."
+            }
+          ],
+          "answer": {
+            "text": "There are two traps here. In Python, all() returns True for an empty list, so a device with no NTP servers passes. And the last line turns every error into a pass. There’s a smaller one too: a device with only one of the two servers passes, although the rule says both. We ran the original code, and all three cases passed. The version below gives “fail”, “unknown” and “fail”. Use three results, so that “we couldn’t check” is never hidden, and compare the whole set of servers. Then test each case: both servers, one, none, a wrong one, and no reply. This is why it matters that the team can read the language. The code looks fine until somebody asks what happens when the list is empty.",
+            "codeTitle": "Three results, not two",
+            "code": [
+              "def check_ntp(device):",
+              "    try:",
+              "        servers = set(get_ntp_servers(device))",
+              "    except Exception as error:",
+              "        return \"unknown\", repr(error)",
+              "    if servers == APPROVED:",
+              "        return \"pass\", \"\"",
+              "    return \"fail\", f\"found {sorted(servers)}\""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "id": "netconf-rollout",
       "track": "Automation design",
       "topic": "Scaling network automation",
@@ -2845,7 +3455,7 @@
     {
       "id": "locked-down-tool",
       "track": "Automation design",
-      "topic": "Choosing from requirements",
+      "topic": "Choosing a language",
       "level": "Intermediate",
       "title": "Pick a language for a locked-down network",
       "situation": "You’ve been asked to build a tool that logs in to 800 network devices and checks their config. It has to run from jump hosts that the security team keeps tightly locked down. They have no Internet access, no containers and no Python, and nothing can be installed. Security will approve a single program file, copied in over SCP, but not an interpreter of any kind, even one bundled with the tool. The first version is due in four weeks. Your engineers use AI to help write code, and they can check and fix what it produces in Go and Python, but not in Rust or C++. You have a separate build server with Internet access.",
@@ -3205,7 +3815,7 @@
     {
       "id": "readable-source-tool",
       "track": "Automation design",
-      "topic": "Choosing from requirements",
+      "topic": "Choosing a language",
       "level": "Intermediate",
       "title": "Pick a language when security has to read the code",
       "situation": "You need the same kind of tool on a second network: it logs in to 800 devices and checks their config. This security team has different rules. It reads all the code you write before it goes on a jump host, and it doesn’t allow your own compiled programs. The jump hosts have no Internet access, no containers and no compilers. They do have Python 3.12, and an internal mirror of packages that security has approved. You already have 60 checks written in Python, and they have to be reused. Your engineers use AI to help write code, and they can check and fix what it produces in Go and Python, but not in Rust or C++.",
@@ -3520,363 +4130,13 @@
               "            results[device] = f\"unknown: {error!r}\""
             ]
           }
-        },
-        {
-          "title": "AI wrote this check. Would you approve it?",
-          "situation": "An engineer asks AI for a new check: every device must use both of your approved NTP servers, and no others. The code is short and easy to read, and it passes on all 800 devices. You’re the reviewer.",
-          "codeTitle": "The new check",
-          "code": [
-            "APPROVED = {\"10.0.0.1\", \"10.0.0.2\"}",
-            "",
-            "def ntp_ok(device):",
-            "    try:",
-            "        servers = get_ntp_servers(device)",
-            "        return all(s in APPROVED for s in servers)",
-            "    except Exception:",
-            "        return True"
-          ],
-          "question": "What do you tell the engineer?",
-          "options": [
-            {
-              "text": "Don’t merge it yet. It passes devices that have no NTP servers, and devices that never replied. Fix both, and add tests for them.",
-              "points": 6,
-              "why": "Best. It finds both ways that the check can pass when it shouldn’t, and makes sure that they stay fixed."
-            },
-            {
-              "text": "Don’t merge it yet. Catching every exception is bad style, so list the ones that you expect.",
-              "points": 2,
-              "why": "Good advice, but if those still return True, a device that didn’t reply still passes."
-            },
-            {
-              "text": "Merge it. It’s easy to read, and it passes on all 800 devices.",
-              "points": 0,
-              "why": "It would pass on all 800 if every one of them was unreachable."
-            },
-            {
-              "text": "Ask a different AI to review it, and merge it if that one finds nothing.",
-              "points": 1,
-              "why": "It may well spot the problem. But somebody on the team still has to decide whether the check is right."
-            }
-          ],
-          "reasonQuestion": "What’s the main problem with a check like this?",
-          "reasons": [
-            {
-              "text": "It reports a pass when it hasn’t checked anything, so nobody goes to look.",
-              "points": 4,
-              "why": "Right. A check that fails by mistake gets noticed. One that passes by mistake doesn’t."
-            },
-            {
-              "text": "AI can’t be trusted to write code.",
-              "points": 0,
-              "why": "People write this kind of mistake too. What matters is that somebody who can read the code reviews it."
-            },
-            {
-              "text": "Python doesn’t check types, so the list of servers could contain anything.",
-              "points": 1,
-              "why": "Type checks are useful, but an empty list has the right type, and it still passes."
-            },
-            {
-              "text": "It would be slow on devices with many NTP servers.",
-              "points": 0,
-              "why": "Devices only have a few, and comparing them takes almost no time."
-            }
-          ],
-          "answer": {
-            "text": "There are two traps here. In Python, all() returns True for an empty list, so a device with no NTP servers passes. And the last line turns every error into a pass. There’s a smaller one too: a device with only one of the two servers passes, although the rule says both. We ran the original code, and all three cases passed. The version below gives “fail”, “unknown” and “fail”. Use three results, so that “we couldn’t check” is never hidden, and compare the whole set of servers. Then test each case: both servers, one, none, a wrong one, and no reply. This is why it matters that the team can read the language. The code looks fine until somebody asks what happens when the list is empty.",
-            "codeTitle": "Three results, not two",
-            "code": [
-              "def check_ntp(device):",
-              "    try:",
-              "        servers = set(get_ntp_servers(device))",
-              "    except Exception as error:",
-              "        return \"unknown\", repr(error)",
-              "    if servers == APPROVED:",
-              "        return \"pass\", \"\"",
-              "    return \"fail\", f\"found {sorted(servers)}\""
-            ]
-          }
-        },
-        {
-          "title": "Why does vlan + 10 fail?",
-          "situation": "The team wants to move another Python script to the jump hosts. It creates a customer VLAN on a port, and a backup VLAN numbered 10 higher. Somebody calls it with VLAN 100, which is a number, and it stops with an error.",
-          "codeTitle": "The function, and the error (shortened)",
-          "code": [
-            "def provision_vlan(device, port, vlan):",
-            "    vlan = str(vlan)",
-            "    device.create_subinterface(f\"{port}.{vlan}\", vlan, \"CUST-\" + vlan)",
-            "",
-            "    backup = vlan + 10",
-            "    device.create_subinterface(f\"{port}.{backup}\", backup, f\"CUST-{backup}\")",
-            "    return True",
-            "",
-            ">>> provision_vlan(switch, \"Ethernet1/5\", 100)",
-            "    backup = vlan + 10",
-            "TypeError: can only concatenate str (not \"int\") to str"
-          ],
-          "question": "How do you fix it?",
-          "options": [
-            {
-              "text": "Remove the line that turns vlan into text. Keep it as a number, and only make text where it’s needed, inside the f-strings.",
-              "points": 6,
-              "why": "Best. vlan means the same thing on every line, so adding 10 works."
-            },
-            {
-              "text": "Convert it back when you need to add to it: backup = int(vlan) + 10.",
-              "points": 3,
-              "why": "It works. But vlan is still text everywhere else, so the switch gets “100” for one VLAN and the number 110 for the other."
-            },
-            {
-              "text": "Make both sides text: backup = vlan + \"10\".",
-              "points": 0,
-              "why": "The error goes away, but joining “100” and “10” gives VLAN 10010."
-            },
-            {
-              "text": "Put try and except around the line, and skip the backup VLAN if it fails.",
-              "points": 0,
-              "why": "It would fail every time, so there’d never be a backup VLAN, and nobody would be told."
-            }
-          ],
-          "reasonQuestion": "What caused the error?",
-          "reasons": [
-            {
-              "text": "The function changed vlan from a number to text, and a later line still expected a number.",
-              "points": 4,
-              "why": "Right. Python lets a variable change type halfway through, and only complains when the new type doesn’t fit."
-            },
-            {
-              "text": "The caller passed the VLAN as text.",
-              "points": 0,
-              "why": "The caller passed the number 100. The function changed it."
-            },
-            {
-              "text": "Python can’t add to a variable that was passed in to a function.",
-              "points": 0,
-              "why": "It can. The problem is the type, not where the value came from."
-            },
-            {
-              "text": "The + sign can’t be used with text.",
-              "points": 1,
-              "why": "It can, but with text it joins instead of adding. That’s why the “10” version gives 10010."
-            }
-          ],
-          "answer": {
-            "text": "Use one name for one type. If you need a text version as well, give it its own name, such as vlan_text. The error was the lucky outcome, because somebody noticed it. When we ran the version with “10” in quotes against a simulated switch, it returned True and created VLAN 10010 there. A real switch should reject that number, but with VLAN 10 the result would be 1010, which is a valid VLAN and the wrong one.",
-            "codeTitle": "vlan stays a number",
-            "code": [
-              "def provision_vlan(device, port, vlan):",
-              "    device.create_subinterface(f\"{port}.{vlan}\", vlan, f\"CUST-{vlan}\")",
-              "",
-              "    backup = vlan + 10",
-              "    device.create_subinterface(f\"{port}.{backup}\", backup, f\"CUST-{backup}\")",
-              "    return True"
-            ]
-          }
-        },
-        {
-          "title": "The error has gone. What’s still wrong?",
-          "situation": "The fixed version works with VLAN 100, and the engineer asks you to approve it. You read it again, and think about what else could happen when it runs against a real switch.",
-          "codeTitle": "The fixed version",
-          "code": [
-            "def provision_vlan(device, port, vlan):",
-            "    device.create_subinterface(f\"{port}.{vlan}\", vlan, f\"CUST-{vlan}\")",
-            "",
-            "    backup = vlan + 10",
-            "    device.create_subinterface(f\"{port}.{backup}\", backup, f\"CUST-{backup}\")",
-            "    return True"
-          ],
-          "question": "Select every statement that’s true.",
-          "statements": [
-            {
-              "text": "If somebody passes VLAN 5000, the function sends it to the switch.",
-              "correct": true,
-              "why": "Nothing checks the range, so you’re relying on the switch to say no."
-            },
-            {
-              "text": "If somebody passes “100” as text, it still fails, and VLAN 100 is already on the switch by then.",
-              "correct": true,
-              "why": "The first change is sent before the backup VLAN is worked out, so the switch is left half configured."
-            },
-            {
-              "text": "VLAN 4090 is valid, but the function would still go wrong.",
-              "correct": true,
-              "why": "The backup would be 4100, and the highest usable VLAN is 4094. The check has to cover both."
-            },
-            {
-              "text": "If the second change fails, the caller can’t tell that the first one was made.",
-              "correct": true,
-              "why": "There’s no error handling. The caller gets an error about one VLAN, and nothing about the other."
-            },
-            {
-              "text": "Putting it all in try and except, and returning False, would make it safe.",
-              "correct": false,
-              "why": "The first VLAN would still be on the switch, and now the real error would be hidden too."
-            },
-            {
-              "text": "If it returns True, both VLANs are working.",
-              "correct": false,
-              "why": "It only means that no error was raised. Read the config back to see what the switch has."
-            },
-            {
-              "text": "The switch checks the values, so the function doesn’t need to.",
-              "correct": false,
-              "why": "The switch only knows what’s valid, not what you meant. And by the time it rejects the second VLAN, the first is in place."
-            }
-          ],
-          "answer": {
-            "text": "Work in this order: check everything, work everything out, and only then change the switch. If a change fails, say which VLAN it was and which ones were already created. A timeout doesn’t prove that nothing changed, so read the config back before you retry. Where the switch supports it, put both VLANs in one candidate config and commit them together, so that you get both or neither. We ran the version below against a simulated switch. It rejected 5000, 4090 and “100” as text before sending anything, and when the second VLAN failed, it reported that 100 had been created.",
-            "codeTitle": "Check first, then change, then report",
-            "code": [
-              "def provision_vlan(device: Switch, port: str, vlan: int) -> None:",
-              "    if type(vlan) is not int or not 1 <= vlan <= 4084:",
-              "        raise ValueError(f\"vlan must be an int from 1 to 4084, got {vlan!r}\")",
-              "",
-              "    done: list[int] = []",
-              "    for tag in (vlan, vlan + 10):",
-              "        try:",
-              "            device.create_subinterface(f\"{port}.{tag}\", tag, f\"CUST-{tag}\")",
-              "        except Exception as error:",
-              "            raise RuntimeError(f\"VLAN {tag} failed, created: {done}\") from error",
-              "        done.append(tag)"
-            ]
-          }
-        },
-        {
-          "title": "The type checker found nothing",
-          "situation": "Your pipeline already runs mypy, a tool that looks for type mistakes without running the code. So why did the first version get through? You run mypy on it again, and it still finds nothing.",
-          "codeTitle": "mypy on the first version (shortened)",
-          "code": [
-            "def provision_vlan(device, port, vlan):",
-            "    vlan = str(vlan)",
-            "    ...",
-            "    backup = vlan + 10",
-            "",
-            "$ mypy provision.py",
-            "Success: no issues found in 1 source file"
-          ],
-          "question": "What do you change?",
-          "options": [
-            {
-              "text": "Add type hints to the function, and set mypy to fail any function that doesn’t have them.",
-              "points": 6,
-              "why": "Best. mypy can then find this mistake, and nobody can skip the hints by accident."
-            },
-            {
-              "text": "Add type hints to this function, and leave the mypy settings as they are.",
-              "points": 3,
-              "why": "It finds this mistake. But the next function without hints will get through in the same way."
-            },
-            {
-              "text": "Add type hints and remove mypy, because Python will check the types when the code runs.",
-              "points": 0,
-              "why": "Python ignores type hints when it runs. With the hints added, the function failed in exactly the same way."
-            },
-            {
-              "text": "Leave the code alone and replace mypy, because it missed an obvious mistake.",
-              "points": 1,
-              "why": "It missed it because of a setting. Find out what a tool checks before you replace it."
-            }
-          ],
-          "reasonQuestion": "Why did mypy find nothing?",
-          "reasons": [
-            {
-              "text": "By default, it doesn’t check inside functions that have no type hints.",
-              "points": 4,
-              "why": "Right. “No issues found” can mean that nothing was checked."
-            },
-            {
-              "text": "It only looks at style, such as names and spacing.",
-              "points": 0,
-              "why": "That’s the job of a linter. mypy looks at types."
-            },
-            {
-              "text": "The mistake can only be found by running the code.",
-              "points": 1,
-              "why": "You’d find it that way, but you don’t have to. With hints, mypy found it without running anything."
-            },
-            {
-              "text": "The code is correct, and the error came from the switch.",
-              "points": 0,
-              "why": "The error came from Python, on the line that adds 10."
-            }
-          ],
-          "answer": {
-            "text": "Once the hints were there, mypy pointed to the line that turns vlan into text, which is the real cause. It also flagged the next line, which joins “CUST-” to it. It didn’t flag vlan + 10, because the hint says that vlan is a number, so the mistake is wherever it stops being one. Without hints, but with the stricter setting, it failed the function for having none. You need that setting, because code from AI or from a colleague may arrive without hints. Type hints and checks in the code do different jobs. mypy finds mistakes in the code before it runs. It can’t know that tomorrow’s spreadsheet will contain 5000, or “100” as text, so the function still has to check the values it’s given.",
-            "codeTitle": "With hints, and with the stricter setting (shortened)",
-            "code": [
-              "from switch import Switch",
-              "",
-              "def provision_vlan(device: Switch, port: str, vlan: int) -> bool:",
-              "    ...",
-              "",
-              "$ mypy --disallow-untyped-defs provision.py",
-              "4: error: Incompatible types in assignment",
-              "     (expression has type \"str\", variable has type \"int\")",
-              "5: error: Unsupported operand types for + (\"str\" and \"int\")"
-            ]
-          }
-        },
-        {
-          "title": "What gets past the new check?",
-          "situation": "The engineer adds a check at the top of the function, so that bad values are rejected before anything is sent. Remember that the function also creates a backup VLAN, numbered 10 higher.",
-          "codeTitle": "The new check",
-          "code": [
-            "if not isinstance(vlan, int) or vlan > 4094:",
-            "    raise ValueError(f\"bad VLAN: {vlan!r}\")"
-          ],
-          "question": "Select every call that gets past this check, but shouldn’t.",
-          "payload": [
-            {
-              "code": "provision_vlan(switch, \"Ethernet1/5\", 100)",
-              "ok": "Valid. The backup is 110."
-            },
-            {
-              "code": "provision_vlan(switch, \"Ethernet1/5\", \"100\")",
-              "ok": "Rejected, because it’s text and not a number."
-            },
-            {
-              "code": "provision_vlan(switch, \"Ethernet1/5\", 0)",
-              "issue": "It’s a number below 4094, so it gets through. VLAN 0 is reserved. The check has no lower limit."
-            },
-            {
-              "code": "provision_vlan(switch, \"Ethernet1/5\", -5)",
-              "issue": "Gets through for the same reason. A negative VLAN makes no sense."
-            },
-            {
-              "code": "provision_vlan(switch, \"Ethernet1/5\", 4084)",
-              "ok": "Valid. The backup is 4094, the highest usable VLAN."
-            },
-            {
-              "code": "provision_vlan(switch, \"Ethernet1/5\", 4090)",
-              "issue": "4090 is valid, but the backup would be 4100. The limit has to allow for both VLANs."
-            },
-            {
-              "code": "provision_vlan(switch, \"Ethernet1/5\", 5000)",
-              "ok": "Rejected, because it’s above 4094."
-            },
-            {
-              "code": "provision_vlan(switch, \"Ethernet1/5\", None)",
-              "ok": "Rejected. A missing value isn’t a number."
-            },
-            {
-              "code": "provision_vlan(switch, \"Ethernet1/5\", True)",
-              "issue": "In Python, True counts as an int with the value 1. It gets through, and the backup becomes VLAN 11."
-            }
-          ],
-          "answer": {
-            "text": "A type check and a range check answer different questions, and you need both. The range here runs from 1 to 4084, so that the backup VLAN fits too. True is the surprise. Python treats True and False as the numbers 1 and 0, so isinstance(True, int) is true. One way to get a True is a “yes” in a YAML file, because some parsers read it as a boolean. Comparing the exact type keeps it out. We ran all nine values through both checks. The check below accepts only 100 and 4084. If you have many fields to check, put the rules in a data model, so that they aren’t repeated in every function. Pydantic can do this, but use its strict mode: by default, it turns the text “100” into a number and True into 1.",
-            "codeTitle": "The right type, and the right range",
-            "code": [
-              "if type(vlan) is not int or not 1 <= vlan <= 4084:",
-              "    raise ValueError(f\"vlan must be an int from 1 to 4084, got {vlan!r}\")"
-            ]
-          }
         }
       ]
     },
     {
       "id": "streaming-telemetry",
       "track": "Automation design",
-      "topic": "Choosing from requirements",
+      "topic": "Choosing a language",
       "level": "Advanced",
       "title": "Build a real-time telemetry collector",
       "situation": "You need to collect streaming telemetry over gNMI from 3,000 routers. Each one keeps a stream open all day, and together they send 2 million updates a second. Alerts must go out within a second. Many of them compare the two ends of a link, so one program has to hold the latest values from every router in memory. It runs on a single server with 8 CPU cores. A Python prototype, in one process, stopped at about 700,000 updates a second, and adding threads didn’t help. Your engineers can maintain Go and Python, but not Rust or C++.",
@@ -4237,7 +4497,7 @@
     {
       "id": "routing-table-analysis",
       "track": "Automation design",
-      "topic": "Choosing from requirements",
+      "topic": "Choosing a language",
       "level": "Intermediate",
       "title": "Analyse the Internet routing table",
       "situation": "The peering team wants to understand the Internet routing table, which has about 1.1 million IPv4 routes. Which networks announce the most? How many routes are only a /24? Which networks get most of our traffic? Each answer leads to another question, so they want to change the analysis as they go. The routes have to be combined with CSV files of network names, RPKI results and traffic, and shown as tables and charts. The work is done in the company’s notebook server, which only runs Python. It has pandas, and nothing else can be added. The data is updated once a day, and an answer within a minute is fast enough. The analysts know Python, but not Go or Rust.",
@@ -4532,7 +4792,7 @@
             }
           ],
           "answer": {
-            "text": "A join that finds nothing looks like a success, so check it. Count how many rows matched, and stop if it’s lower than you expect. Add validate=\"many_to_one\" as well. If a network is in the names file twice, its routes would be counted twice, and this makes pandas stop instead. This is the VLAN problem again. “100” and 100 look the same to a person, and so do 16509 and AS16509. Choose one format for each field, and convert to it when you load the file.",
+            "text": "A join that finds nothing looks like a success, so check it. Count how many rows matched, and stop if it’s lower than you expect. Add validate=\"many_to_one\" as well. If a network is in the names file twice, its routes would be counted twice, and this makes pandas stop instead. 16509 and AS16509 look the same to a person, but not to a computer. Choose one format for each field, and convert to it when you load the file.",
             "codeTitle": "Same format, and a check",
             "code": [
               "names[\"asn\"] = names[\"asn\"].str.removeprefix(\"AS\")",
